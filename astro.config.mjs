@@ -40,5 +40,15 @@ export default defineConfig({
     }),
   },
   // Static pages do not need streaming; avoid UTF-8 chunk padding in React 18 SSR.
-  integrations: [react({ experimentalDisableStreaming: true })],
+  integrations: [
+    react({ experimentalDisableStreaming: true }),
+    {
+      name: "local-admin-route",
+      hooks: {
+        "astro:config:setup": ({ command, injectRoute }) => {
+          if (command === "dev") injectRoute({ pattern: "/admin", entrypoint: new URL("./src/local-pages/admin.astro", import.meta.url) });
+        },
+      },
+    },
+  ],
 });

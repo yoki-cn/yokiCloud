@@ -16,6 +16,13 @@ export const DEPOT_SITE_URL = siteConfig.externalRoutes.depot;
 
 export const PRIMARY_GATEWAYS: Gateway[] = [
   {
+    code: "STUDY-01",
+    cn: "考研学习管理",
+    en: "STUDY",
+    desc: "多轮学习 / 页数进度 / 本地数据备份。",
+    href: "/study/",
+  },
+  {
     code: "EXT-01",
     cn: "完整作品集",
     en: "ARCHIVE",
@@ -36,4 +43,4 @@ export const PRIMARY_GATEWAYS: Gateway[] = [
     desc: "Resources depot. 索引 / 收藏 / 下载入口。",
     href: DEPOT_SITE_URL,
   },
-];
+].filter((gateway) => gateway.href !== "");

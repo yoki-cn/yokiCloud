@@ -2,6 +2,14 @@
 
 import CutCorner from "./CutCorner";
 import { cx } from "./cx";
+import type { HudTone } from "./Hud";
+
+const signalClasses: Record<HudTone, string> = {
+  neutral: "bg-[var(--yc-line-strong)]",
+  accent: "bg-[var(--yc-cyan)]",
+  warm: "bg-[var(--yc-amber)]",
+  success: "bg-[var(--yc-green)]",
+};
 
 export type PanelProps = {
   className?: string;
@@ -10,8 +18,9 @@ export type PanelProps = {
   icon?: ComponentType<{ className?: string }>;
   children: ReactNode;
   right?: ReactNode;
+  signal?: HudTone;
   elevation?: "panel" | "floating" | "modal";
-  variant?: "framed" | "unbounded";
+  variant?: "framed" | "unbounded" | "paper";
 };
 
 export default function Panel({
@@ -21,6 +30,7 @@ export default function Panel({
   icon: Icon,
   children,
   right,
+  signal,
   elevation = "panel",
   variant = "framed",
 }: PanelProps) {
@@ -33,7 +43,8 @@ export default function Panel({
   const content = (
     <>
       {(label || right || sublabel) && (
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--yc-line)] px-4 pb-3 pt-4">
+        <div className="yc-panel-head relative flex items-start justify-between gap-3 border-b border-[var(--yc-line)] px-4 pb-3 pt-4">
+          {signal ? <span aria-hidden="true" className={cx("absolute bottom-3 left-0 top-3 w-[3px]", signalClasses[signal])} /> : null}
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {Icon && (
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--yc-radius-sm)] border border-[var(--yc-line)] bg-[var(--yc-surface-inner)]">
@@ -45,14 +56,14 @@ export default function Panel({
                 <div className="yc-hud-text truncate text-[10px] text-[var(--yc-muted)]">{label}</div>
               )}
               {sublabel && (
-                <div className="yc-hud-text mt-1 truncate text-[9px] text-[var(--yc-dim)]">{sublabel}</div>
+                <div className="yc-hud-text mt-1 truncate text-[10px] text-[var(--yc-dim)]">{sublabel}</div>
               )}
             </div>
           </div>
           {right && <div className="shrink-0">{right}</div>}
         </div>
       )}
-      <div className="min-h-0 flex-1 p-4">{children}</div>
+      <div className="yc-panel-body min-h-0 min-w-0 flex-1 p-4">{children}</div>
     </>
   );
 
@@ -60,7 +71,7 @@ export default function Panel({
     return (
       <div
         className={cx(
-          "panel yc-unbounded-surface flex flex-col rounded-[var(--yc-radius-lg)] border-0",
+          "panel yc-unbounded-surface flex min-w-0 flex-col rounded-[var(--yc-radius-lg)] border-0",
           className
         )}
       >
@@ -73,10 +84,11 @@ export default function Panel({
     <CutCorner
       className={cx(
         "panel",
-        "flex flex-col",
+        "flex min-w-0 flex-col",
         "rounded-[var(--yc-radius-lg)]",
         "border-0",
         "bg-[var(--yc-surface)]",
+        variant === "paper" && "yc-paper-panel",
         elevationClass,
         className
       )}

@@ -8,6 +8,7 @@ export type AlgorithmFrontmatter = {
   status: AlgorithmStatus;
   order: number;
   tags: string[];
+  searchAliases: string[];
 };
 
 export function validateAlgorithmFrontmatter(
@@ -28,6 +29,12 @@ export function validateAlgorithmFrontmatter(
   if (!Array.isArray(frontmatter.tags) || frontmatter.tags.some((tag) => typeof tag !== "string")) {
     issues.push("tags（字符串数组）");
   }
+  if (frontmatter.searchAliases !== undefined && (
+    !Array.isArray(frontmatter.searchAliases) ||
+    frontmatter.searchAliases.length > 32 ||
+    frontmatter.searchAliases.some((alias) =>
+      typeof alias !== "string" || !alias.trim() || alias.length > 100)
+  )) issues.push("searchAliases（最多 32 个非空字符串，每项最多 100 字符）");
 
   if (issues.length) {
     throw new Error(`${source} 缺少或错误的 YAML 字段：${issues.join("、")}`);
@@ -40,6 +47,7 @@ export function validateAlgorithmFrontmatter(
     status: frontmatter.status as AlgorithmStatus,
     order: frontmatter.order as number,
     tags: frontmatter.tags as string[],
+    searchAliases: [...new Set(((frontmatter.searchAliases ?? []) as string[]).map((alias) => alias.trim()))],
   };
 }
 

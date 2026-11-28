@@ -50,7 +50,7 @@ export function HudChip({ children, tone = "neutral", className = "" }: HudChipP
   return (
     <span
       className={cx(
-        "yc-hud-text inline-flex items-center gap-1.5 rounded-[var(--yc-radius-sm)] border px-2 py-0.5 text-[9px] leading-4",
+        "yc-hud-text inline-flex items-center gap-1.5 rounded-[var(--yc-radius-sm)] border px-2 py-0.5 text-[10px] leading-4",
         toneClasses[tone],
         className
       )}

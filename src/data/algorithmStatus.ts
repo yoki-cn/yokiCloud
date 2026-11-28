@@ -1,4 +1,4 @@
-export const ALGORITHM_STATUS_ORDER = ["optimizing", "usable", "verified", "draft", "deprecated"] as const;
+export const ALGORITHM_STATUS_ORDER = ["updated", "optimizing", "usable", "verified", "draft", "deprecated"] as const;
 
 export type AlgorithmStatus = (typeof ALGORITHM_STATUS_ORDER)[number];
 
@@ -8,6 +8,10 @@ export type AlgorithmStatusMeta = {
 };
 
 export const ALGORITHM_STATUS_META: Record<AlgorithmStatus, AlgorithmStatusMeta> = {
+  updated: {
+    value: "updated",
+    description: "内容或实现有更新，请留意最新版本。",
+  },
   optimizing: {
     value: "optimizing",
     description: "主体可参考，仍在补充边界与实现细节。",

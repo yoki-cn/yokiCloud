@@ -1,5 +1,5 @@
 ---
-import AdminConsole from "./_AdminConsole";
+import AdminConsole from "../pages/_AdminConsole";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { readdirSync } from "node:fs";
 const images = readdirSync(`${process.cwd()}/public/algorithm-assets/`).filter((name) => /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(name));

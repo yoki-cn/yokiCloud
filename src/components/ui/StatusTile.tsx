@@ -31,7 +31,7 @@ export function StatusTile({ label, value, meta, icon: Icon, tone = "accent", cl
       <span className="status-press" aria-hidden="true" />
       <div className="status-content flex min-h-16 flex-col justify-between gap-3">
         <div className="flex items-start justify-between gap-2">
-          <div className="yc-hud-text text-[9px] text-[var(--yc-dim)]">{label}</div>
+          <div className="yc-hud-text text-[10px] text-[var(--yc-dim)]">{label}</div>
           {Icon ? (
             <Icon className="h-3.5 w-3.5 text-[var(--yc-muted)]" />
           ) : (
@@ -40,7 +40,7 @@ export function StatusTile({ label, value, meta, icon: Icon, tone = "accent", cl
         </div>
         <div>
           <div className="text-lg font-semibold tracking-wide text-[var(--yc-text)]">{value}</div>
-          {meta ? <div className="yc-hud-text mt-1 text-[9px] text-[var(--yc-dim)]">{meta}</div> : null}
+          {meta ? <div className="yc-hud-text mt-1 text-[10px] text-[var(--yc-dim)]">{meta}</div> : null}
         </div>
       </div>
     </div>

@@ -1,5 +1,9 @@
+import { DataLibraryDemo } from "../components/ui/data/DataLibraryDemo";
 import { useState } from "react";
 import BackLink from "../components/ui/BackLink";
+import { POSTS } from "../data/blog";
+import { PROJECTS } from "../data/projects";
+import { sitePath } from "../utils/sitePath";
 import {
   Archive,
   BookOpen,
@@ -9,16 +13,17 @@ import {
   Download,
   ExternalLink,
   Grid2X2,
+  Moon,
   Plus,
   Radio,
   Shield,
+  Sun,
   X,
 } from "lucide-react";
 
 import { useTheme } from "../hooks/useTheme";
 import LocalStyles from "../styles/localStyles";
 import {
-  AnimatedPanelCard,
   AdminButton,
   AdminField,
   AdminModal,
@@ -27,20 +32,19 @@ import {
   AdminSwitch,
   AdminTextInput,
   AdminToolbar,
-  ArchiveCard,
   ArkButton,
   ArkIconButton,
-  BreathingSeparator,
+  ArkLinkButton,
   DownloadRouteCard,
   HudChip,
   HudLabel,
   MetaRail,
   Panel,
+  ReadingCallout,
   SegmentedControl,
   SignalDot,
   StatusTile,
-  SystemState,
-  ThemeToggleButton,
+  Tabs,
   UnboundedSurface,
 } from "../components/ui";
 
@@ -55,14 +59,28 @@ const colorTokens = [
   ["CYAN", "--yc-cyan"],
   ["AMBER", "--yc-amber"],
   ["GREEN", "--yc-green"],
+  ["DANGER", "--yc-danger"],
   ["FOCUS", "--yc-focus"],
 ] as const;
 
 const segmentOptions = [
-  { value: "all", label: "ALL", meta: "09" },
-  { value: "project", label: "PROJECT", meta: "04" },
-  { value: "log", label: "LOG", meta: "03" },
-  { value: "resource", label: "DEPOT", meta: "02" },
+  { value: "all", label: "ALL" },
+  { value: "project", label: "PROJECT" },
+  { value: "log", label: "LOG" },
+  { value: "resource", label: "DEPOT" },
+] as const;
+
+const segmentDescriptions = {
+  all: "显示全部类别。",
+  project: "作品档案使用卡片与明确的打开动作。",
+  log: "文章节点强调标题、日期与阅读入口。",
+  resource: "资源入口先验证目标，再显示下载或外链。",
+};
+
+const paperRoutes = [
+  { value: "algorithms", index: "01", overline: "SEARCH / 资料", title: "算法板库", desc: "按知识域与状态检索可用模板", href: "/algorithms/" },
+  { value: "components", index: "02", overline: "SYSTEM / 组件", title: "UI 组件库", desc: "查看已上线的组件与交互样例", href: "/ui-kit/" },
+  { value: "article", index: "03", overline: "READ / 文章", title: "斜率优化", desc: "进入实际文章阅读页", href: "/posts/slope-optimization/" },
 ] as const;
 
 function LibrarySection({
@@ -77,10 +95,10 @@ function LibrarySection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="py-8">
-      <div className="mb-5">
-        <MetaRail items={[eyebrow, "ACCESS: PUBLIC", "SYNC: OK"]} />
-        <h2 className="mt-3 text-2xl font-semibold tracking-wide text-[var(--yc-text)]">{title}</h2>
+    <section id={`ui-${eyebrow.toLowerCase()}`} className="scroll-mt-6 py-8">
+      <div className="mb-5 border-l-[3px] border-[var(--yc-cyan)] pl-4">
+        <MetaRail items={[eyebrow]} />
+        <h2 className="mt-2 text-2xl font-semibold tracking-wide text-[var(--yc-text)]">{title}</h2>
         {desc ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--yc-muted)]">{desc}</p> : null}
         <div className="mt-3 h-px w-44 bg-gradient-to-r from-[var(--yc-line-strong)] via-[var(--yc-line)] to-transparent" />
       </div>
@@ -90,10 +108,37 @@ function LibrarySection({
 }
 
 export default function UIComponentLibrary() {
-  const { isLight, toggleTheme } = useTheme();
+  const { isLight, setTheme } = useTheme();
   const [activeSegment, setActiveSegment] = useState<(typeof segmentOptions)[number]["value"]>("all");
+  const [activePaperRoute, setActivePaperRoute] = useState<(typeof paperRoutes)[number]["value"]>("algorithms");
   const [adminSwitchOn, setAdminSwitchOn] = useState(true);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [actionMessage, setActionMessage] = useState("");
+  const [demoNodeCount, setDemoNodeCount] = useState(1);
+  const [demoTitle, setDemoTitle] = useState("Markdown 源文件");
+  const [demoRoute, setDemoRoute] = useState("/posts/slope-optimization/");
+  const selectedPaperRoute = paperRoutes.find((route) => route.value === activePaperRoute) ?? paperRoutes[0];
+
+  const copyRepositoryUrl = async () => {
+    try {
+      await navigator.clipboard.writeText("https://github.com/yoki-cn");
+      setActionMessage("仓库地址已复制到剪贴板。");
+    } catch {
+      setActionMessage("浏览器未允许写入剪贴板，请使用页头 GitHub 链接。");
+    }
+  };
+
+  const exportDemo = () => {
+    const content = `export const demoNode = ${JSON.stringify({ title: demoTitle, route: demoRoute }, null, 2)};\n`;
+    const url = URL.createObjectURL(new Blob([content], { type: "text/typescript;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "yoki-ui-demo-node.ts";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setActionMessage("演示节点已导出为 TypeScript 文件。");
+  };
 
   return (
     <div className="app-root min-h-screen bg-[var(--yc-bg-0)] text-[var(--yc-text)]">
@@ -101,19 +146,28 @@ export default function UIComponentLibrary() {
       <div className="bg-grid fixed inset-0 pointer-events-none" />
       <div className="fixed inset-0 pointer-events-none opacity-20 grain" />
 
-      <main className="relative mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-10">
+      <div className="ui-kit-theme-dock" role="group" aria-label="组件预览主题">
+        <span className="ui-kit-theme-dock-label">THEME / 主题</span>
+        <button type="button" className="ui-kit-theme-option" aria-label="深色终端主题" title="深色终端主题" aria-pressed={!isLight} onClick={() => setTheme("dark")}>
+          <Moon size={15} aria-hidden="true" /><span className="ui-kit-theme-option-label">终端</span>
+        </button>
+        <button type="button" className="ui-kit-theme-option" aria-label="浅色纸面主题" title="浅色纸面主题" aria-pressed={isLight} onClick={() => setTheme("light")}>
+          <Sun size={15} aria-hidden="true" /><span className="ui-kit-theme-option-label">纸面</span>
+        </button>
+      </div>
+
+      <main className="relative mx-auto max-w-6xl px-4 pb-28 pt-8 md:px-6 md:pt-10">
         <div className="mb-8 flex flex-col gap-4 border-b border-[var(--yc-line)] pb-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <MetaRail items={["YOKI CLOUD UI KIT", "STYLE EXTRACT", "V1"]} tone="warm" />
+            <MetaRail items={["YOKI CLOUD UI KIT", "COMPONENT INDEX", "V2"]} tone="warm" />
             <h1 className="mt-4 text-3xl font-semibold tracking-wide text-[var(--yc-text)] md:text-4xl">
               组件库 / Component Library
             </h1>
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[var(--yc-muted)]">
-              从当前站点提取的舟味终端视觉语言：深色 HUD、浅色纸面档案、切角面板、编号标签、路由动作和高密度信息块。
+              站内组件的可操作样例：保留深色终端与浅色纸面档案，用清楚的层级、青色定位线和真实路由表达状态。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <ThemeToggleButton isLight={isLight} onToggle={toggleTheme} />
             <BackLink />
           </div>
         </div>
@@ -123,7 +177,7 @@ export default function UIComponentLibrary() {
           title="设计 Token"
           desc="组件统一读取 `--yc-*` 语义变量，深色与浅色模式只替换变量，不重写组件结构。"
         >
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {colorTokens.map(([label, token]) => (
               <UnboundedSurface
                 key={token}
@@ -140,43 +194,14 @@ export default function UIComponentLibrary() {
           </div>
         </LibrarySection>
 
-        <LibrarySection
-          eyebrow="SURFACE"
-          title="无界 Surface"
-          desc="外层容器不使用可见 border，通过背景层、环境阴影和局部高光建立层级；输入、选中、focus 仍保留明确边界。"
-        >
-          <div className="grid gap-4 md:grid-cols-3">
-            <UnboundedSurface tone="neutral" className="p-4">
-              <HudChip>UNBOUNDED</HudChip>
-              <h3 className="mt-4 text-lg font-semibold tracking-wide text-[var(--yc-text)]">轻量信息块</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--yc-muted)]">
-                适合说明、统计、导航索引和非关键内容承载，降低整页边框密度。
-              </p>
-            </UnboundedSurface>
-            <UnboundedSurface tone="accent" interactive className="p-4">
-              <HudChip tone="accent">ACCENT</HudChip>
-              <h3 className="mt-4 text-lg font-semibold tracking-wide text-[var(--yc-text)]">可交互无界层</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--yc-muted)]">
-                Hover 只做轻微上浮与阴影增强，不增加刺眼描边。
-              </p>
-            </UnboundedSurface>
-            <UnboundedSurface tone="warm" className="p-4">
-              <HudChip tone="warm">DAY READY</HudChip>
-              <h3 className="mt-4 text-lg font-semibold tracking-wide text-[var(--yc-text)]">浅色模式友好</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--yc-muted)]">
-                浅色模式用沙金和纸面阴影区分层级，文字仍保持墨色对比。
-              </p>
-            </UnboundedSurface>
-          </div>
-        </LibrarySection>
 
         <LibrarySection
           eyebrow="ATOMS"
           title="基础原子"
           desc="HUD 标签、状态点、按钮和图标按钮是所有面板的最小构件。"
         >
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Panel label="HUD LABEL / 信息标题" sublabel="ATOM SET" icon={Shield} right={<HudChip tone="accent">READY</HudChip>}>
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+            <Panel label="HUD LABEL / 信息标题" sublabel="ATOM SET" icon={Shield} signal="accent" right={<HudChip tone="accent">READY</HudChip>}>
               <div className="grid gap-4">
                 <HudLabel
                   eyebrow="ARTICLE NODE / 文章节点"
@@ -197,47 +222,63 @@ export default function UIComponentLibrary() {
 
             <Panel label="BUTTON / 动作按钮" sublabel="ACTION SET" icon={Radio} right={<HudChip>4 TONES</HudChip>}>
               <div className="flex flex-wrap gap-2">
-                <ArkButton tone="primary" icon={Database}>
+                <ArkLinkButton href="/algorithms/" tone="primary" icon={Database}>
                   OPEN ROUTE
-                </ArkButton>
-                <ArkButton tone="secondary" icon={BookOpen}>
+                </ArkLinkButton>
+                <ArkLinkButton href="/posts/slope-optimization/" tone="secondary" icon={BookOpen}>
                   READ NODE
+                </ArkLinkButton>
+                <ArkButton tone="warm" icon={CheckCircle2} aria-pressed={ready} onClick={() => { setReady((current) => !current); setActionMessage(ready ? "状态已重置。" : "演示状态已标记为 READY。"); }}>
+                  {ready ? "MARKED READY" : "MARK READY"}
                 </ArkButton>
-                <ArkButton tone="warm" icon={CheckCircle2}>
-                  MARK READY
-                </ArkButton>
-                <ArkButton tone="ghost" icon={Copy}>
+                <ArkButton tone="ghost" icon={Copy} onClick={() => { void copyRepositoryUrl(); }}>
                   COPY BUFFER
                 </ArkButton>
                 <ArkButton tone="primary" icon={Database} disabled>
                   DISABLED
                 </ArkButton>
-                <ArkIconButton icon={ExternalLink} label="Open repository" />
-                <ArkIconButton icon={Grid2X2} label="Open matrix" tone="primary" />
+                <ArkIconButton icon={ExternalLink} label="复制仓库地址" onClick={() => { void copyRepositoryUrl(); }} />
+                <ArkIconButton icon={Grid2X2} label="跳转到筛选矩阵" tone="primary" onClick={() => document.getElementById("ui-controls")?.scrollIntoView({ behavior: "smooth" })} />
               </div>
+              <p role="status" aria-live="polite" className="min-h-5 text-xs leading-relaxed text-[var(--yc-muted)]">{actionMessage || "路由按钮打开站内真实页面；状态、复制和定位按钮可直接试用。"}</p>
             </Panel>
           </div>
         </LibrarySection>
+
 
         <LibrarySection
           eyebrow="CONTROLS"
           title="筛选与状态"
           desc="用于项目、资源、博客等列表页的过滤矩阵和数据状态。"
         >
-          <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-            <Panel label="FILTER MATRIX / 过滤矩阵" sublabel="SEGMENTED CONTROL" icon={Grid2X2} right={<HudChip tone="accent">ACTIVE:{activeSegment.toUpperCase()}</HudChip>}>
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+            <Panel label="FILTER MATRIX / 过滤矩阵" sublabel="SEGMENTED CONTROL" icon={Grid2X2} signal="accent" right={<HudChip tone="accent">ACTIVE:{activeSegment.toUpperCase()}</HudChip>}>
               <SegmentedControl
                 label="CATEGORY ROUTER"
                 options={[...segmentOptions]}
                 value={activeSegment}
                 onChange={setActiveSegment}
               />
+              <p role="status" className="mt-4 border-l-2 border-[var(--yc-cyan)] pl-3 text-sm text-[var(--yc-muted)]">
+                {segmentDescriptions[activeSegment]}
+              </p>
             </Panel>
-            <div className="grid grid-cols-3 gap-3">
-              <StatusTile label="PROJECTS" value="12" meta="FILES" icon={Archive} />
-              <StatusTile label="POSTS" value="08" meta="NODES" tone="warm" />
+            <div className="grid min-w-0 grid-cols-1 gap-3 min-[420px]:grid-cols-3">
+              <StatusTile label="PROJECTS" value={PROJECTS.length} meta="FILES" icon={Archive} />
+              <StatusTile label="POSTS" value={POSTS.length} meta="NODES" tone="warm" />
               <StatusTile label="BUILD" value="OK" meta="STABLE" tone="success" />
             </div>
+          </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <Panel label="CONTENT TABS / 内容面板" sublabel="KEYBOARD NAVIGATION" icon={BookOpen}>
+              <Tabs label="组件说明" items={[
+                { value: "usage", label: "使用", panel: <p className="text-sm text-[var(--yc-muted)]">Tabs 用于切换成组内容面板，方向键可在标签间移动。</p> },
+                { value: "state", label: "状态", panel: <p className="text-sm text-[var(--yc-muted)]">当前标签与对应面板使用 tab / tabpanel 语义关联。</p> },
+              ]} />
+            </Panel>
+            <Panel label="READING CALLOUT / 阅读提示" sublabel="STATUS + BOUNDARY" icon={BookOpen}>
+              <div className="grid gap-2"><ReadingCallout kind="condition">模板适用范围应在正文具体说明。</ReadingCallout><ReadingCallout kind="caution">草稿内容需要自行核对边界。</ReadingCallout></div>
+            </Panel>
           </div>
         </LibrarySection>
 
@@ -246,45 +287,46 @@ export default function UIComponentLibrary() {
           title="管理台组件"
           desc="用于本地内容管理界面，覆盖字段、工具条、统计条和文件下载入口。"
         >
-          <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[1.2fr_0.8fr]">
             <AdminPanel
-              label="节点详情 / NODE DETAIL"
+              label="演示节点 / NODE DETAIL"
               sublabel="管理表单"
               icon={Database}
-              right={<HudChip tone="accent">LOCAL</HudChip>}
+              right={<HudChip tone="accent">LOCAL DEMO</HudChip>}
               variant="unbounded"
             >
               <AdminStatStrip
                 items={[
-                  { label: "POST", value: 4, tone: "accent" },
-                  { label: "LINK", value: 17 },
+                  { label: "POST", value: demoNodeCount, tone: "accent" },
+                  { label: "LINK", value: 0 },
                 ]}
               />
               <AdminToolbar>
-                <AdminButton icon={Plus} tone="accent">
+                <AdminButton icon={Plus} tone="accent" onClick={() => { setDemoNodeCount((count) => count + 1); setDemoTitle("新建演示节点"); setActionMessage("已在本页新增一个演示节点。"); }}>
                   新建节点
                 </AdminButton>
-                <AdminButton icon={Download} tone="warm">
+                <AdminButton icon={Download} tone="warm" disabled={!adminSwitchOn} onClick={exportDemo}>
                   导出 TS
                 </AdminButton>
                 <AdminButton icon={Grid2X2} onClick={() => setAdminModalOpen(true)}>
                   打开浮窗
                 </AdminButton>
               </AdminToolbar>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
                 <AdminField label="标题">
-                  <AdminTextInput defaultValue="Markdown 源文件" />
+                  <AdminTextInput value={demoTitle} onChange={(event) => setDemoTitle(event.target.value)} />
                 </AdminField>
                 <AdminField label="路由">
-                  <AdminTextInput defaultValue="/posts/slope-optimization/" />
+                  <AdminTextInput value={demoRoute} onChange={(event) => setDemoRoute(event.target.value)} />
                 </AdminField>
               </div>
               <AdminSwitch
                 checked={adminSwitchOn}
                 onCheckedChange={setAdminSwitchOn}
-                label="管理员权限开关"
-                desc="用于账号权限、内容维护、导入导出等后台控制项。"
+                label="本地演示开关"
+                desc="关闭时禁用上方的演示导出按钮；这里不修改真实权限。"
               />
+              <p role="status" aria-live="polite" className="text-xs text-[var(--yc-muted)]">{actionMessage || "本页演示数据仅保留在当前会话中。"}</p>
             </AdminPanel>
 
             <DownloadRouteCard
@@ -315,181 +357,47 @@ export default function UIComponentLibrary() {
           </AdminModal>
         </LibrarySection>
 
-        <LibrarySection
-          eyebrow="STATES"
-          title="系统状态"
-          desc="列表、远程资源和可过滤区域统一使用 SystemState 表达加载、空结果和错误，保持各模块反馈一致。"
-        >
-          <div className="grid gap-4 lg:grid-cols-3">
-            <SystemState
-              kind="loading"
-              title="正在同步节点"
-              desc="骨架条保持最终布局比例，不使用孤立圆形加载器。"
-            />
-            <SystemState
-              title="没有匹配结果"
-              desc="筛选条件无命中时显示，保留清楚的恢复路径。"
-              action={{ label: "重置筛选" }}
-            />
-            <SystemState
-              kind="error"
-              title="路由暂不可用"
-              desc="错误状态使用暖色提示，但不会打断整个页面阅读。"
-              action={{ label: "RETRY SYNC", tone: "warm" }}
-            />
-          </div>
-        </LibrarySection>
+
+
+
 
         <LibrarySection
-          eyebrow="MOTION"
-          title="动效组件"
-          desc="主题切换、顶栏呼吸条、项目/博客卡片 hover 扫描动效都已独立成组件。"
+          eyebrow="PAPER"
+          title="浅色纸面索引"
+          desc="借鉴「众生行记」关卡地图的节点与连接关系：选择一个入口，再查看内容摘要和真实路由。本站仍使用原有纸面色系与切角轮廓。"
         >
-          <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
-            <Panel label="TOP BAR ACTIONS / 顶栏动作" sublabel="THEME + BREATHING STRIP" icon={Radio} right={<HudChip tone="warm">SHELL PART</HudChip>}>
-              <div className="flex flex-wrap items-center gap-3">
-                <ThemeToggleButton isLight={isLight} onToggle={toggleTheme} />
-                <BreathingSeparator className="h-9" />
-                <div className="min-w-40 flex-1">
-                  <BreathingSeparator orientation="horizontal" />
-                </div>
+          <Panel variant="paper" label="CHAPTER INDEX / 索引样例" sublabel="PAPER ROUTE" icon={BookOpen} signal="accent" right={<HudChip tone="accent">03 ROUTES</HudChip>}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--yc-line-strong)] pb-4">
+              <div>
+                <div className="yc-hud-text text-[11px] text-[var(--yc-cyan)]">PUBLIC ARCHIVE / 001</div>
+                <h3 className="mt-2 text-2xl font-semibold tracking-wide text-[var(--yc-text)]">从索引进入内容</h3>
               </div>
-              <p className="mt-4 text-xs leading-relaxed text-[var(--yc-muted)]">
-                HeaderTopBar 内部已经使用这两个组件，顶栏 hover 时呼吸条会继承现有明暗模式动效。
-              </p>
-            </Panel>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              <AnimatedPanelCard
-                label="FILE / 2026"
-                sublabel="PROJECT CARD MOTION"
-                icon={Shield}
-                right={<HudChip tone="success">STABLE</HudChip>}
-              >
-                <div className="flex flex-col gap-3">
-                  <HudChip tone="accent">PROJECT</HudChip>
-                  <div>
-                    <div className="heading-main text-[15px] font-semibold text-white/92 tracking-wide">
-                      Animated Project Card
-                    </div>
-                    <div className="text-muted-block mt-1 text-[11px] leading-relaxed text-white/55">
-                      Hover 时触发扫描线、短刻线和轻微抬升，项目区已改用该组件。
-                    </div>
-                  </div>
-                  <div className="proj-hud-row flex flex-wrap gap-1.5">
-                    <span className="proj-hud-chip">BUILD:STABLE</span>
-                    <span className="proj-hud-chip">STACK:05</span>
-                  </div>
-                </div>
-              </AnimatedPanelCard>
-
-              <AnimatedPanelCard
-                label="LOG / 2026-05-12"
-                sublabel="BLOG CARD MOTION"
-                icon={BookOpen}
-                right={<HudChip tone="accent">NOTES</HudChip>}
-              >
-                <div className="flex flex-col gap-2.5">
-                  <div className="heading-main text-[15px] font-semibold text-white/92 tracking-wide">
-                    Animated Blog Node
-                  </div>
-                  <div className="text-muted-block text-[11px] leading-relaxed text-white/55">
-                    博客区已改为整卡路由，内部不再重复写 motion 配置。
-                  </div>
-                  <div className="mt-1 flex items-center gap-2 text-[9px] tracking-[0.22em] text-white/35">
-                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-cyan-300/60" />
-                    READ NODE
-                  </div>
-                </div>
-              </AnimatedPanelCard>
+              <span className="yc-paper-index-mark yc-hud-text text-[11px] text-[var(--yc-muted)]">YOKI CLOUD · INDEX</span>
             </div>
-          </div>
-        </LibrarySection>
-
-        <LibrarySection
-          eyebrow="SHELL"
-          title="默认页面框架"
-          desc="`TerminalPageShell` 统一承载背景网格、顶栏、书签侧栏、主内容 rail、底栏和浮层插槽。"
-        >
-          <Panel label="TERMINAL PAGE SHELL / 页面壳" sublabel="LAYOUT EXPORT" icon={Grid2X2} right={<HudChip tone="accent">components/layout</HudChip>}>
-            <div className="grid gap-3 md:grid-cols-4">
-              {[
-                ["BACKGROUND", "网格、噪点、径向氛围层"],
-                ["TOP BAR", "品牌、导航、外链、主题切换"],
-                ["SIDEBAR", "书签、公告、最近更新"],
-                ["FOOTER", "底栏和内容 rail 对齐"],
-              ].map(([label, desc]) => (
-                <UnboundedSurface key={label} className="rounded-[var(--yc-radius-md)] p-3">
-                  <HudChip tone="neutral">{label}</HudChip>
-                  <p className="mt-3 text-xs leading-relaxed text-[var(--yc-muted)]">{desc}</p>
-                </UnboundedSurface>
-              ))}
+            <div className="mt-4">
+              <SegmentedControl
+                variant="route"
+                label="PUBLIC ROUTES / 可用入口"
+                options={paperRoutes.map((route) => ({ value: route.value, label: route.title, meta: `${route.index} · ${route.overline}` }))}
+                value={activePaperRoute}
+                onChange={setActivePaperRoute}
+              />
+              <div className="mt-4 flex min-w-0 flex-wrap items-end justify-between gap-4 border-l-[3px] border-[var(--yc-cyan)] bg-[var(--yc-surface-inner)] p-4" aria-live="polite">
+                <div className="min-w-0">
+                  <div className="yc-hud-text text-[11px] text-[var(--yc-cyan)]">NODE {selectedPaperRoute.index} / {selectedPaperRoute.overline}</div>
+                  <h4 className="mt-1 text-lg font-semibold text-[var(--yc-text)]">{selectedPaperRoute.title}</h4>
+                  <p className="mt-1 text-sm text-[var(--yc-muted)]">{selectedPaperRoute.desc}</p>
+                </div>
+                <a href={sitePath(selectedPaperRoute.href)} className="inline-flex min-h-10 items-center gap-2 rounded-[var(--yc-radius-sm)] bg-[var(--yc-text)] px-4 py-2 text-sm font-semibold text-[var(--yc-bg-0)] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--yc-focus)]">
+                  打开页面 <ExternalLink size={15} aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </Panel>
         </LibrarySection>
 
-        <LibrarySection
-          eyebrow="PATTERNS"
-          title="组合组件"
-          desc="ArchiveCard 固定了档案卡的标题、标签、meta 与动作区，适合作品、资源、文章入口复用。"
-        >
-          <div className="grid gap-4 md:grid-cols-3">
-            <ArchiveCard
-              eyebrow="FILE / 2026"
-              title="Project Dossier"
-              desc="用于作品卡片，承载类型、状态、技术栈和打开档案动作。"
-              icon={Shield}
-              chips={[
-                { label: "WEB", tone: "accent" },
-                { label: "BUILD:STABLE", tone: "success" },
-              ]}
-              meta="ID:PRJ-001"
-            />
-            <ArchiveCard
-              eyebrow="NODE / DEPOT"
-              title="Resource Node"
-              desc="用于资源入口，强调分类、权限、外链跳转和简短摘要。"
-              icon={Database}
-              chips={[
-                { label: "CLEAR:PUBLIC" },
-                { label: "EXT:03", tone: "warm" },
-              ]}
-              meta="CLASS:TOOL"
-            />
-            <ArchiveCard
-              eyebrow="ARTICLE / LOG"
-              title="Interface Notes"
-              desc="用于文章列表，保持可扫描的标题、标签和阅读入口。"
-              icon={BookOpen}
-              chips={[
-                { label: "READ:6MIN" },
-                { label: "UPDATED", tone: "accent" },
-              ]}
-              meta="MD 源文件"
-              actionLabel="READ NODE"
-            />
-          </div>
-        </LibrarySection>
 
-        <LibrarySection
-          eyebrow="GUIDELINES"
-          title="开发使用规则"
-          desc="新增页面时优先拼装这些组件，只有当信息结构无法表达时再新增组件。"
-        >
-          <div className="grid gap-3 md:grid-cols-2">
-            {[
-              "页面骨架使用 Panel + HudLabel + MetaRail，说明/统计/导航可优先使用 UnboundedSurface。",
-              "列表卡片优先用 ArchiveCard，标签不写长句，动作区固定在右下。",
-              "过滤器优先用 SegmentedControl，选项过多时再拆成两个 router。",
-              "新增颜色先映射到 `--yc-*` token，不在业务组件里散落一次性色值。",
-            ].map((item, idx) => (
-              <UnboundedSurface key={item} className="rounded-[var(--yc-radius-md)] p-4">
-                <HudChip tone={idx === 0 ? "accent" : "neutral"}>RULE:{String(idx + 1).padStart(2, "0")}</HudChip>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--yc-muted)]">{item}</p>
-              </UnboundedSurface>
-            ))}
-          </div>
-        </LibrarySection>
+        <LibrarySection eyebrow="DATA" title="学习与数据组件" desc="通用数据图形、目录与异步编辑接口；使用现有主题 tokens。"><DataLibraryDemo /></LibrarySection>
       </main>
     </div>
   );

@@ -8,7 +8,7 @@ import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 export const repoRoot = resolve(scriptDir, "..");
 const configPath = resolve(repoRoot, "algorithm-sync.config.json");
-const VALID_STATUSES = new Set(["optimizing", "usable", "verified", "draft", "deprecated"]);
+const VALID_STATUSES = new Set(["updated", "optimizing", "usable", "verified", "draft", "deprecated"]);
 const ASSET_EXTENSIONS = new Set([".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"]);
 const MANUAL_FRONTMATTER_FIELDS = ["kind", "title", "status", "order", "tags"];
 
@@ -133,6 +133,12 @@ function validateManualFrontmatter(frontmatter) {
   if (!Array.isArray(frontmatter.tags) || frontmatter.tags.some((tag) => typeof tag !== "string")) {
     issues.push("tags（字符串数组）");
   }
+  if (frontmatter.searchAliases !== undefined && (
+    !Array.isArray(frontmatter.searchAliases) ||
+    frontmatter.searchAliases.length > 32 ||
+    frontmatter.searchAliases.some((alias) =>
+      typeof alias !== "string" || !alias.trim() || alias.length > 100)
+  )) issues.push("searchAliases（最多 32 个非空字符串，每项最多 100 字符）");
   return issues;
 }
 
@@ -156,6 +162,7 @@ async function transformBoard(sourcePath, assetSourceDir, math = false) {
     status: sourceFrontmatter.status,
     order: sourceFrontmatter.order + (math ? 1_000_000 : 0),
     tags: sourceFrontmatter.tags,
+    ...(sourceFrontmatter.searchAliases ? { searchAliases: [...new Set(sourceFrontmatter.searchAliases.map((alias) => alias.trim()))] } : {}),
   };
 
   const yaml = stringifyYaml(frontmatter, { lineWidth: 0 }).trimEnd();

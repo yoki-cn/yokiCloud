@@ -14,7 +14,6 @@ import type { AlgorithmBoardSummary } from "../../pages/_AlgorithmArchive";
 import BlogSection from "./BlogSection";
 import FriendsSection from "./FriendsSection";
 import HeroGuide from "./HeroGuide";
-import PortalSection from "./PortalSection";
 import ProjectsSection from "./ProjectsSection";
 import ResourcesSection from "./ResourcesSection";
 
@@ -97,20 +96,6 @@ export const SECTION_REGISTRY: SectionConfig[] = [
         readyBoardCount={ctx.algorithmBoards.filter((board) => board.status === "usable" || board.status === "verified").length}
         quickLinks={ctx.quickLinks}
         statusHandlers={ctx.statusHandlers}
-      />
-    ),
-  },
-  {
-    id: "portal",
-    label: "PORTAL",
-    inNav: true,
-    withDivider: true,
-    render: (ctx) => (
-      <PortalSection
-        isLight={ctx.isLight}
-        scrollToId={ctx.scrollToId}
-        projectCount={ctx.projectCount}
-        postCount={ctx.postCount}
       />
     ),
   },

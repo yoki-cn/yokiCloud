@@ -1,4 +1,4 @@
-﻿import { motion } from "framer-motion";
+﻿import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 
 import { fadeUp } from "../../motion/presets";
@@ -13,21 +13,22 @@ export type SectionTitleProps = {
 };
 
 export default function SectionTitle({ kicker, title, desc, isLight, right }: SectionTitleProps) {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.div
       variants={fadeUp}
-      initial="hidden"
+      initial={reduceMotion ? "show" : "hidden"}
       whileInView="show"
       viewport={{ once: true, margin: "-140px" }}
       className="mb-6"
     >
       {right ? (
-        <div className="flex items-end justify-between gap-3 mb-2">
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-2">
           <div className="flex items-center gap-2">
             <span className="h-px w-8 bg-[var(--yc-line-strong)]" />
             <span className="yc-hud-text text-xs text-[var(--yc-muted)]">{kicker}</span>
           </div>
-          <div className="shrink-0">{right}</div>
+          <div className="min-w-0 max-w-full">{right}</div>
         </div>
       ) : (
         <div className="flex items-center gap-2 mb-2">
@@ -56,10 +57,10 @@ export default function SectionTitle({ kicker, title, desc, isLight, right }: Se
 
       <motion.div
         className="section-title-divider mt-3 h-px w-40"
-        initial={{ scaleX: 0, opacity: 0 }}
+        initial={reduceMotion ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
         whileInView={{ scaleX: 1, opacity: 1 }}
         viewport={{ once: true, margin: "-140px" }}
-        transition={{ duration: 0.32, delay: 0.18, ease: "easeOut" }}
+        transition={{ duration: reduceMotion ? 0 : 0.32, delay: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
         style={{ transformOrigin: "left" }}
       />
 

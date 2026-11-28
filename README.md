@@ -1,6 +1,6 @@
 # Yoki Cloud
 
-明日方舟终端风格的个人门户、Blog 与本地内容管理台。当前项目使用 Astro 作为静态站点框架，React Island 承载交互组件，内容数据保存在 `src/data/*` 与 `src/pages/posts/*.md`。
+夜霧 yoki 的个人网站，算法板库是主要公开成果。本站沿用明日方舟终端与纸面双主题；首页和板库的交互由 React 承载，Astro 构建公开静态页面，内容数据保存在 `src/data/*` 与 `src/pages/posts/*.md`。
 
 ## 当前功能
  
@@ -10,13 +10,25 @@
 
 页面链接、下载和资源地址统一通过 `src/utils/sitePath.ts` 处理；Markdown 在渲染后通过 `scripts/rehype-site-path.mjs` 处理。源 Markdown 和管理台数据仍保存不带部署前缀的路径，外链与页内锚点不会被改写。构建后运行 `npm run verify:paths` 检查路径及板子链接。
 
-- 门户首页：快捷入口、项目、资源节点、Blog、友链、About 与侧边栏书签。
+- 门户首页：原有终端面板、入口矩阵、侧边栏书签、算法板库、真实作品、文章和联系方式。没有真实目标的资源、友链与外部入口暂不公开展示。
 - Blog：Markdown 文章、KaTeX 数学公式、Shiki 代码高亮、代码块/数学块复制按钮、Markdown 下载入口。
-- 算法板子：独立的 `/algorithms/` 子站，按知识域、章节、状态与关键词检索；详情页支持 Markdown 下载与已归档 PDF 下载。
+- 算法板子：独立的 `/algorithms/` 子站，默认展示 `usable` / `verified`，可切换全部、草稿或其他状态；全文搜索索引仅在输入关键词后下载。详情页支持 Markdown 与已归档 PDF 下载。
+- UI 组件库：`/ui-kit/` 展示深色终端与浅色纸面主题、真实路由、可操作控件和状态组件；设计与测试说明见 [`docs/ui-kit.md`](docs/ui-kit.md)。
 - Obsidian 兼容：全站 Markdown 支持双链、笔记/图片嵌入、Callout、折叠 Callout、高亮、标签、任务列表、表格和软换行。
-- 管理台：上传、修改、删除 Blog 文章，维护公告、书签、资源节点、门户路由与管理员。
+- 本地管理台：开发服务才提供 `/admin/`，可上传、修改、删除 Blog 文章，维护公告、书签、资源节点、门户路由与管理员；公开构建不包含管理台页面或客户端代码。
 - 权限：管理员权限按内容维护、安全与账号、系统操作分组，当前所有权限可用开关控制。
 - 发布：管理台可调用本机发布服务，把草稿写回静态源码并重新构建。
+
+## 考研学习管理
+
+新增 `/study/` 子应用，使用 IndexedDB 保存多轮页数进度、知识体系、掌握程度、目标、学习日志与备份。首页部门导引可进入。缺失的 UI 组件按需求预留空位，组件接入前相关可视化不计为完成。
+
+- [使用说明](docs/STUDY_TRACKER_USER_GUIDE.md)
+- [缺失组件需求书](docs/STUDY_TRACKER_COMPONENT_REQUIREMENTS.md)
+- [实施与验收记录](docs/STUDY_TRACKER_IMPLEMENTATION.md)
+- [开发交付报告](docs/STUDY_TRACKER_DELIVERY.md)
+
+核心测试：`npm run test:study`；真实浏览器验证：先在4331端口启动开发服务，再运行 `npm run verify:study`。
 
 ## 环境要求
 
@@ -100,7 +112,7 @@ npm run admin:publish-server
 - 登录态：Cookie 默认保留 12 小时
 - 发布构建：需要本地发布服务令牌，通过 `X-Yoki-Publish-Token` 发送
 
-密码不会保存明文。新账号和新密码使用带独立盐值及迭代次数的 `PBKDF2-SHA-256` 摘要，旧版 SHA-256 本地账号仍可登录并在修改密码后自动升级。Cookie 使用 `SameSite=Strict`，HTTPS 下会自动加 `Secure`，并包含由当前密码摘要派生的会话 proof。需要注意：这是静态站点的前端保护，用于防止普通访客误入，不等同于服务器侧鉴权。
+密码不会保存明文。新账号和新密码使用带独立盐值及迭代次数的 `PBKDF2-SHA-256` 摘要，旧版 SHA-256 本地账号仍可登录并在修改密码后自动升级。Cookie 使用 `SameSite=Strict`，HTTPS 下会自动加 `Secure`，并包含由当前密码摘要派生的会话 proof。管理台只在本地开发服务中提供；其前端登录态仍不能代替服务器侧鉴权，因此发布服务必须只在受控本机环境运行。
 
 发布令牌只写入 `sessionStorage`，退出管理台或结束标签会话后清除。发布服务只监听本机地址，校验来源和令牌，限制 JSON 请求体大小，并拒绝危险 URL。写入后若构建失败，会恢复发布前的源码文件。
 
@@ -126,17 +138,19 @@ npm run admin:publish -- --input yoki-admin-dataset.json --skip-build --dry-run
 ```bash
 npm run check
 npm run verify:security
+npm run verify:search
 npm audit --omit=dev
 npm run build
+npm run verify:paths
 npm run preview
 ```
 
-构建产物输出到 `dist/`。
+构建产物输出到 `dist/`。公开部署工作流依次运行 `check`、安全验证、搜索验证、`build` 和路径验证，再上传静态产物。`sitemap.xml` 和首页社交分享图由构建提供。需要在本机复核窄屏布局和 UI 交互时，先在 4322 端口启动预览，再运行 `npm run verify:ui`（默认使用 Chrome；可通过 `CHROME_PATH` 指向 Edge）。
 
 ## 主要目录
 
 - `src/pages/index.astro`：门户首页入口。
-- `src/pages/admin.astro`：管理台页面入口。
+- `src/local-pages/admin.astro`：仅在开发模式注入的管理台页面入口。
 - `src/pages/_AdminConsole.tsx`：管理台主组件。
 - `src/pages/posts/*.md`：Blog Markdown 源文件。
 - `src/layouts/ArticleLayout.astro`：Blog 文章布局。
@@ -174,15 +188,16 @@ npm run preview
 ## 算法板子
 
 - 索引地址：`http://127.0.0.1:4321/yokiCloud/algorithms/`
-- Obsidian 源目录：`G:\Algorithms\Algorithms`
+- Obsidian 源目录：`G:\Algorithms\Algorithms`；数学工具小节来自 `G:\Algorithms\Math\数学工具`。
 - 仓库镜像：`src/content/algorithms/`；此目录由同步脚本生成，不应作为日常编辑入口。
 - 附件镜像：`public/algorithm-assets/`；Obsidian 图片嵌入 `![[image.png]]` 会读取 `/algorithm-assets/image.png`。
-- 同步范围：`docs/algorithm-publication-manifest.json` 中列出的 106 份板子及源目录图片。完整 37 个目录由同一清单保留，空目录以 `.gitkeep` 占位并在网页显示“空”。新板子需要先加入清单才能同步。
+- 同步范围：`docs/algorithm-publication-manifest.json` 中列出的算法板子及数学工具小节、源目录图片。当前共 471 篇文章（算法 237 篇、数学工具 234 篇）和 56 个目录；空目录以 `.gitkeep` 占位并在网页显示“空”。新的算法板子需要先加入清单才能同步。
 - 文件夹可继续嵌套，索引会自动发现所有同步后的板子，无需手动维护列表。
 - 每份源文件手动填写 `kind`、`title`、`status`、`order`、`tags`；`updated` 由同步程序按文件修改时间生成。
 - `section` 由文件所在的顶层章节目录生成，并自动去掉数字前缀，不写入 YAML。
-- `status` 可使用 `optimizing`、`usable`、`verified`、`draft`、`deprecated`；网站直接显示这些英文值，并为不同状态使用对应主题色。
+- `status` 可使用 `updated`、`optimizing`、`usable`、`verified`、`draft`、`deprecated`；网站直接显示这些英文值，并为不同状态使用对应主题色。`updated` 表示“有更新”，使用紫罗兰色；需要标记更新的板子可设置 `status: updated`。
 - 网页目录直接读取 Markdown 的二至四级标题，无需在 YAML 中填写 `toc`。
+- 首页算法区可输入关键词全库检索；板库搜索覆盖标题、小节、C++ 函数或类型名、常见别名、标签及非代码正文。新搜索从全库开始，再按知识域和状态缩小范围；可用 `/` 或 `Ctrl/⌘ K` 聚焦搜索框。搜索范围和页面接入说明见 `docs/algorithm-search-integration.md`。
 - “下载 PDF”会检索作者上传的同名 PDF；文件放置规则见 `docs/algorithm-pdf-downloads.md`，未归档时显示 PRTS 提示。
 
 ### 本地同步
@@ -233,7 +248,8 @@ title: "板子标题"
 status: "optimizing"
 order: 20
 tags: [DP, Template]
+searchAliases: ["Dynamic Programming"] # 可选，仅填写正文/标题中没有的常用别名
 ---
 ```
 
-同步后的仓库镜像只保留上述手填字段，并自动加入 `updated: "YYYY-MM-DD"`。知识域由顶层文件夹路径生成，状态文字直接使用 `status`，两者都不需要额外 YAML 字段。清单中的源文件缺失或字段不完整时，同步在写入前停止；清单外尚未整理的板子不参与校验。网页右侧目录由 Markdown 标题自动生成，不写入 YAML。
+同步后的仓库镜像保留上述手填字段，并自动加入 `updated: "YYYY-MM-DD"`。`searchAliases` 是可选的字符串数组，用于该篇板子的英文名、简称、旧称等，最多 32 项、每项最多 100 字符；已有标题、标签或正文能检索到的词无需重复填写。别名会参与板库搜索并优先于正文命中。请在 Obsidian 源文件填写，避免下次同步覆盖站点镜像。知识域由顶层文件夹路径生成，状态文字直接使用 `status`，两者都不需要额外 YAML 字段。清单中的源文件缺失或字段不完整时，同步在写入前停止；清单外尚未整理的板子不参与校验。网页右侧目录由 Markdown 标题自动生成，不写入 YAML。

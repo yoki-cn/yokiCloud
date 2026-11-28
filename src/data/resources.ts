@@ -9,14 +9,4 @@ export type ResourceItem = {
 };
 
 // Resources depot (curated subset)
-export const RESOURCES: ResourceItem[] = [
-  {
-    id: "r-01",
-    type: "UI KIT",
-    title: "Panel Token Sheet",
-    summary: "Cut-corner / stroke / glow token references for dense UIs.",
-    tags: ["Tokens", "UI"],
-    clearance: "PUBLIC",
-    link: "#",
-  },
-];
+export const RESOURCES: ResourceItem[] = [];

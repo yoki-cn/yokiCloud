@@ -104,17 +104,19 @@ export function ArkLinkButton({
   size = "md",
   icon: Icon,
   className = "",
-  target = "_blank",
-  rel = "noreferrer",
+  target,
+  rel,
+  onClick,
   ...props
 }: ArkLinkButtonProps) {
+  const resolvedTarget = target ?? (/^(?:https?:)?\/\//i.test(href) ? "_blank" : "_self");
   return (
     <a
       href={sitePath(href)}
-      target={target}
-      rel={rel}
+      target={resolvedTarget}
+      rel={resolvedTarget === "_blank" ? rel ?? "noopener noreferrer" : rel}
       onClick={(e) => {
-        props.onClick?.(e);
+        onClick?.(e);
         if (!e.defaultPrevented) handleExternalLinkClick(e, href);
       }}
       className={cx(

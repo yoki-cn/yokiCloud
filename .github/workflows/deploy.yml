@@ -33,8 +33,20 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Type and Astro check
+        run: npm run check
+
+      - name: Security verification
+        run: npm run verify:security
+
+      - name: Search verification
+        run: npm run verify:search
+
       - name: Build
         run: npm run build
+
+      - name: Published path verification
+        run: npm run verify:paths
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

@@ -13,6 +13,31 @@
     inset 0 1px 0 var(--article-panel-highlight);
 }
 
+.skip-to-content {
+  position: fixed;
+  left: 12px;
+  top: 8px;
+  z-index: 100;
+  transform: translateY(-160%);
+  border: 2px solid var(--yc-focus);
+  background: var(--yc-surface);
+  color: var(--yc-text);
+  padding: 8px 12px;
+  text-decoration: none;
+}
+.skip-to-content:focus { transform: translateY(0); }
+.reading-navigation { border-left: 3px solid var(--yc-cyan); background: var(--yc-surface-inner); padding: 10px 14px; }
+.reading-navigation-link { color: var(--yc-cyan); text-underline-offset: 3px; }
+.reading-navigation-link:focus-visible { outline: 2px solid var(--yc-focus); outline-offset: 3px; }
+.reading-navigation-mobile { display: block; }
+@media (min-width: 1100px) { .reading-navigation-mobile { display: none; } }
+.article-toc-link[aria-current="location"] { border-left-color: var(--yc-cyan); background: var(--yc-cyan-soft); color: var(--yc-text); }
+.reading-callout { display: flex; flex-wrap: wrap; gap: 8px 14px; border-left: 3px solid var(--yc-cyan); background: var(--yc-cyan-soft); padding: 10px 14px; color: var(--yc-text); font-size: 13px; line-height: 1.6; }
+.reading-callout strong { min-width: 5em; }
+.reading-callout-caution { border-left-color: var(--yc-amber); background: var(--yc-amber-soft); }
+.reading-callout-verified { border-left-color: var(--yc-green); background: color-mix(in srgb, var(--yc-green) 12%, transparent); }
+.article-code-fold pre.is-wrapped, .article-code-fold pre.is-wrapped code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+
 .article-shell {
   position: relative;
   z-index: 1;
@@ -101,6 +126,12 @@
     max-height: calc(100vh - 92px);
     z-index: 2;
   }
+}
+
+@media (min-width: 1100px) and (max-width: 1450px) {
+  [data-article-sidebar="open"] .article-layout { grid-template-columns: minmax(0, 1fr); }
+  [data-article-sidebar="open"] .article-toc { display: none; }
+  [data-article-sidebar="open"] .reading-navigation-mobile { display: block; }
 }
 
 .article-panel {

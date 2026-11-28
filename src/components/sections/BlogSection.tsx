@@ -1,9 +1,8 @@
 import { sitePath } from "../../utils/sitePath";
-import { ArrowUpRight, BookOpen, Tag } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 
 import type { Post } from "../../data/blog";
-import { handleExternalLinkClick } from "../../utils/linkActions";
-import { ExtRouteTag, Panel, Pill, SectionTitle, SegmentedControl, SystemState } from "../ui";
+import { ExtRouteTag, Panel, Pill, SectionTitle, SystemState } from "../ui";
 
 export type BlogSectionProps = {
   isLight: boolean;
@@ -20,12 +19,6 @@ export type BlogSectionProps = {
 export default function BlogSection({
   isLight,
   filteredPosts,
-  blogTagOptions,
-  activeTag,
-  setActiveTag,
-  years,
-  activeYear,
-  setActiveYear,
   logUrl,
 }: BlogSectionProps) {
   return (
@@ -36,37 +29,17 @@ export default function BlogSection({
           kicker="SECONDARY LOG / 次要记录"
           title="记录节点"
           right={<ExtRouteTag href={logUrl} code="EXT-02" label="OPEN LOG" />}
-          desc="按标签和年份整理的文章记录。"
+          desc="近期文章与工程笔记。"
         />
 
-        <Panel label="TAG ROUTER / 标签路由" sublabel="LOG FILTER" icon={Tag} right={<Pill>{filteredPosts.length} NODES</Pill>}>
-          <SegmentedControl
-            options={blogTagOptions.map((tag) => ({ value: tag, label: tag.toUpperCase() }))}
-            value={activeTag}
-            onChange={setActiveTag}
-          />
-
-          <div className="year-router mt-3 pt-3 border-t border-white/10">
-            <SegmentedControl
-              label="YEAR ROUTER / 年份路由"
-              options={[{ value: "ALL", label: "ALL" }, ...years.map((year) => ({ value: year, label: year }))]}
-              value={activeYear}
-              onChange={setActiveYear}
-            />
-          </div>
-        </Panel>
-
-        <Panel label="LOG INDEX / 文章索引" sublabel="OPEN: NEW TAB" icon={BookOpen} right={<Pill>{filteredPosts.length} ITEMS</Pill>}>
+        <Panel label="LOG INDEX / 文章索引" sublabel="READ ARTICLE" icon={BookOpen} right={<Pill>{filteredPosts.length} ITEMS</Pill>}>
           {filteredPosts.length ? (
             <div className="divide-y divide-[var(--yc-line)]">
               {filteredPosts.map((post) => (
                 <a
                   key={post.id}
                   href={sitePath(post.link)}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Open ${post.title} in a new tab`}
-                  onClick={(e) => handleExternalLinkClick(e, post.link)}
+                  aria-label={`阅读 ${post.title}`}
                   className="group grid gap-3 px-1 py-4 text-inherit no-underline transition hover:bg-[var(--yc-surface-inner)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--yc-focus)] md:grid-cols-[120px_1fr_auto]"
                 >
                   <div className="yc-hud-text text-[10px] text-[var(--yc-dim)]">
@@ -88,8 +61,8 @@ export default function BlogSection({
                   </div>
 
                   <div className="yc-hud-text flex items-center gap-1.5 text-[9px] text-[var(--yc-dim)] group-hover:text-[var(--yc-text)] md:justify-end">
-                    NEW TAB
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    READ
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </div>
                 </a>
               ))}

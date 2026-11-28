@@ -4,11 +4,11 @@ import { notify } from "../utils/notifications";
 import { TerminalPageShell } from "../components/layout";
 import ImagePreviewModal from "../components/modals/ImagePreviewModal";
 import ProjectDossierModal from "../components/modals/ProjectDossierModal";
-import { NAV_ITEMS, SECTION_REGISTRY, type SectionRegistryContext } from "../components/sections";
+import { SECTION_REGISTRY, type SectionRegistryContext } from "../components/sections";
 import DividerLine from "../components/ui/DividerLine";
 import { siteConfig } from "../config/siteConfig";
 import { BLOG_TAGS, POSTS } from "../data/blog";
-import { COLLECTED_IMAGES, COLLECTED_LINES, type CollectedImage } from "../data/collected";
+import type { CollectedImage } from "../data/collected";
 import { FRIEND_LINKS } from "../data/friends";
 import { ARCHIVE_SITE_URL, DEPOT_SITE_URL, LOG_SITE_URL, PRIMARY_GATEWAYS } from "../data/gateways";
 import { PROJECTS, PROJECT_TYPES, type Project } from "../data/projects";
@@ -108,7 +108,7 @@ export default function ArknightsInspiredPortfolio({ algorithmBoards, algorithmD
     return () => window.clearTimeout(t);
   }, [copiedLineId]);
 
-  useBodyScrollLock(Boolean(selectedProject || activeImage));
+  useBodyScrollLock(Boolean(activeImage));
 
   useEffect(() => {
     const scrollToHash = () => {
@@ -151,8 +151,8 @@ export default function ArknightsInspiredPortfolio({ algorithmBoards, algorithmD
     isLight,
     scrollToId,
     gateways: PRIMARY_GATEWAYS,
-    collectedLines: COLLECTED_LINES,
-    collectedImages: COLLECTED_IMAGES,
+    collectedLines: [],
+    collectedImages: [],
     copiedLineId,
     onCopyLine: copyText,
     onOpenImage: setActiveImage,
@@ -195,11 +195,16 @@ export default function ArknightsInspiredPortfolio({ algorithmBoards, algorithmD
     linkedinUrl: siteConfig.links.linkedin,
   };
 
+  const visibleSections = SECTION_REGISTRY.filter((section) =>
+    (section.id !== "resources" || RESOURCES.length > 0) &&
+    (section.id !== "friends" || FRIEND_LINKS.length > 0)
+  );
+
   return (
     <TerminalPageShell
       brandName={siteConfig.brandName}
       tagline={siteConfig.tagline}
-      navItems={NAV_ITEMS}
+      navItems={visibleSections.filter((section) => section.inNav).map(({ id, label }) => ({ id, label }))}
       isLight={isLight}
       onToggleTheme={toggleTheme}
       bookmarksOpen={bookmarksOpen}
@@ -215,7 +220,7 @@ export default function ArknightsInspiredPortfolio({ algorithmBoards, algorithmD
         </>
       }
     >
-      {SECTION_REGISTRY.map((section) => (
+      {visibleSections.map((section) => (
         <div key={section.id}>
           {section.render(sectionContext)}
           {section.withDivider ? <DividerLine /> : null}

@@ -1,6 +1,5 @@
 ﻿export default function LocalStyles() {
-  return (
-    <style>{`
+  const localCss = `
       @keyframes scanY {
         0% { transform: translateY(-30%); opacity: 0; }
         10% { opacity: .25; }
@@ -157,12 +156,16 @@
       [data-theme="light"] .section-desc,
       [data-theme="light"] .text-muted-block { color: #4b5563; }
 
-      .app-root .section-meta-night { color: rgba(255,255,255,0.42); }
+      .app-root .section-meta-night,
+      .app-root .section-meta-day { color: rgba(255,255,255,0.58); }
       .app-root .section-meta-slash { opacity: 0.35; }
-      .app-root .section-meta-night .section-meta-dot { background: rgba(88,199,255,0.85); }
+      .app-root .section-meta-night .section-meta-dot,
+      .app-root .section-meta-day .section-meta-dot { background: rgba(88,199,255,0.85); }
 
-      .app-root .section-meta-day { color: #6b7280; }
-      .app-root .section-meta-day .section-meta-dot { background: rgba(245,213,150,0.95); }
+      [data-theme="light"] .app-root .section-meta-night,
+      [data-theme="light"] .app-root .section-meta-day { color: var(--yc-dim); }
+      [data-theme="light"] .app-root .section-meta-night .section-meta-dot,
+      [data-theme="light"] .app-root .section-meta-day .section-meta-dot { background: rgba(245,213,150,0.95); }
 
       [data-theme="light"] .app-root [class*="text-white/"] { color: #6b7280; }
       [data-theme="light"] .app-root [class*="text-white/9"] { color: #111827; }
@@ -1261,6 +1264,6 @@
           filter: none !important;
         }
       }
-    `}</style>
-  );
+    `;
+  return <style dangerouslySetInnerHTML={{ __html: localCss }} />;
 }

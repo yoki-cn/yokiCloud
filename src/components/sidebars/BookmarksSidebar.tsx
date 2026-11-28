@@ -412,7 +412,7 @@ export default function BookmarksSidebar({ open, onOpenChange }: BookmarksSideba
                       )}
                     </SidebarBlock>
 
-                    <SidebarBlock
+                    {import.meta.env.DEV && <SidebarBlock
                       id="sidebar_admin"
                       icon={ShieldCheck}
                       label="管理台 / ADMIN"
@@ -438,7 +438,7 @@ export default function BookmarksSidebar({ open, onOpenChange }: BookmarksSideba
                           </div>
                         </a>
                       </CutCorner>
-                    </SidebarBlock>
+                    </SidebarBlock>}
                   </div>
                 </div>
               </div>

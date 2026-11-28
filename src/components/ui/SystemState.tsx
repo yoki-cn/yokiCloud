@@ -72,7 +72,7 @@ export function SystemState({ kind = "empty", title, desc, icon, action, classNa
           >
             {action.label}
           </ArkLinkButton>
-        ) : action ? (
+        ) : action?.onClick ? (
           <ArkButton
             tone={action.tone || (kind === "error" ? "warm" : "secondary")}
             onClick={action.onClick}

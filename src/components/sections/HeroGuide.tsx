@@ -71,7 +71,7 @@ export default function HeroGuide({
 
   return (
     <section className="pt-10 md:pt-14 pb-6">
-      <motion.div
+      {gateways.length > 0 && <motion.div
         variants={fadeUp}
         initial="hidden"
         animate="show"
@@ -143,9 +143,9 @@ export default function HeroGuide({
             </div>
           </div>
         </div>
-      </motion.div>
+      </motion.div>}
 
-      <motion.div
+      {(collectedLines.length > 0 || collectedImages.length > 0) && <motion.div
         variants={fadeUp}
         initial="hidden"
         animate="show"
@@ -295,7 +295,7 @@ export default function HeroGuide({
             <div className="yc-hud-text mt-auto text-[10px] text-[var(--yc-dim)]">IMAGE BUFFER READY / 图像档案可扩展</div>
           </div>
         </Panel>
-      </motion.div>
+      </motion.div>}
 
       <motion.div
         variants={fadeUp}
@@ -311,10 +311,10 @@ export default function HeroGuide({
               <div>
                 <div className="text-[10px] tracking-[0.28em] text-white/45">ACCESS GRANTED / 已授权访问</div>
                 <h1 className="heading-main mt-2 text-2xl md:text-3xl font-semibold tracking-wide text-white/95">
-                  Project Terminal / 作品终端
+                  夜霧 yoki / Project Terminal
                 </h1>
                 <p className="mt-3 text-sm text-white/55 leading-relaxed text-muted-block">
-                  收录 Web、App、小程序、设计系统和写作记录的个人作品终端。
+                  我整理可复用的算法模板与工程笔记，重点关注数据结构、计算几何和图优化。算法板库是这里最完整的公开成果。
                 </p>
               </div>
 
@@ -335,12 +335,12 @@ export default function HeroGuide({
 
               <div className="flex flex-wrap gap-2">
                 <ArkButton
-                  onClick={() => scrollToId("portal")}
+                  onClick={() => scrollToId("algorithms")}
                   tone="primary"
                   icon={ArrowUpRight}
                   trailingIcon={false}
                 >
-                  ENTER PORTAL / 进入入口矩阵
+                  ENTER LIBRARY / 浏览板库
                 </ArkButton>
                 <ArkButton
                   onClick={() => scrollToId("projects")}

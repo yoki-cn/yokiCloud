@@ -48,7 +48,7 @@ export function DownloadRouteCard({
         </span>
 
         <div className="min-w-0 flex-1">
-          <div className="yc-hud-text text-[9px] text-[var(--yc-dim)]">{label}</div>
+          <div className="yc-hud-text text-[10px] text-[var(--yc-dim)]">{label}</div>
           <div className="heading-main mt-1 text-[13px] font-semibold tracking-wide text-[var(--yc-text)]">
             {title}
           </div>
@@ -59,7 +59,7 @@ export function DownloadRouteCard({
             <a
               href={sitePath(href)}
               download={download}
-              className="download-route-action yc-hud-text inline-flex items-center gap-1.5 rounded-[var(--yc-radius-sm)] border border-[var(--yc-line)] bg-[var(--yc-surface)] px-2.5 py-1.5 text-[9px] text-[var(--yc-text)] no-underline transition hover:border-[var(--yc-line-strong)] hover:bg-[var(--yc-surface-strong)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--yc-focus)]"
+              className="download-route-action yc-hud-text inline-flex min-h-9 items-center gap-1.5 rounded-[var(--yc-radius-sm)] border border-[var(--yc-line)] bg-[var(--yc-surface)] px-2.5 py-1.5 text-[10px] text-[var(--yc-text)] no-underline transition hover:border-[var(--yc-line-strong)] hover:bg-[var(--yc-surface-strong)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--yc-focus)]"
             >
               {actionLabel}
               <Download className="h-3.5 w-3.5" aria-hidden="true" />

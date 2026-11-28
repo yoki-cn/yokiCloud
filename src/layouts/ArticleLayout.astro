@@ -5,6 +5,8 @@ import "../styles/algorithm.css";
 
 import ArticleChrome from "../components/article/ArticleChrome";
 import ArticleToc from "../components/article/ArticleToc";
+import { ReadingNavigation } from "../components/article/ReadingNavigation";
+import { ReadingCallout } from "../components/ui";
 import { siteConfig } from "../config/siteConfig";
 import { getAlgorithmStatusMeta } from "../data/algorithmStatus";
 import LocalStyles from "../styles/localStyles";
@@ -52,8 +54,10 @@ const ARTICLE_NAV_ITEMS = [
   title={`${title} | Yoki Cloud`}
   description={description}
   type="article"
+  robots={algorithmStatus?.value === "draft" ? "noindex,follow" : "index,follow"}
 >
   <div class="app-root article-root min-h-screen bg-[var(--yc-bg-0)] text-[var(--yc-text)]">
+    <a class="skip-to-content" href="#article-main">跳到正文</a>
     <LocalStyles />
 
     <div class="bg-grid fixed inset-0 pointer-events-none"></div>
@@ -96,8 +100,9 @@ const ARTICLE_NAV_ITEMS = [
     />
 
     <div class="article-shell">
+      <div class="mx-auto mb-3 max-w-[1680px]"><ReadingNavigation client:load title={title} indexHref={isAlgorithm ? "/algorithms/" : "/#blog"} indexLabel={isAlgorithm ? "算法板子索引" : "Blog 索引"} toc={toc} /></div>
       <div class="article-layout">
-        <article class="article-panel">
+        <article id="article-main" tabindex="-1" class="article-panel">
           <div class="article-panel-pad article-header border-b border-white/10">
             <div class="article-kicker">{isAlgorithm ? "算法板子 / ALGORITHM BOARD" : "文章节点 / ARTICLE NODE"}</div>
             {algorithmStatus ? (
@@ -144,6 +149,7 @@ const ARTICLE_NAV_ITEMS = [
             ) : null}
           </div>
 
+          {algorithmStatus ? <div class="article-panel-pad border-b border-[var(--yc-line)]"><ReadingCallout kind={algorithmStatus.value === "draft" ? "caution" : algorithmStatus.value === "verified" ? "verified" : "condition"}>{algorithmStatus.description}</ReadingCallout></div> : null}
           <div class="article-body ark-prose">
             <slot />
           </div>
@@ -200,7 +206,7 @@ const ARTICLE_NAV_ITEMS = [
           return button;
         }
 
-        function createSummary(label, badge, getText) {
+        function createSummary(label, badge, getText, codePre) {
           const summary = document.createElement("summary");
           summary.className = "article-fold-summary";
           const toggle = document.createElement("button");
@@ -221,7 +227,23 @@ const ARTICLE_NAV_ITEMS = [
           chip.textContent = badge;
 
           toggle.append(arrow, text, chip);
-          summary.append(toggle, createCopyButton(getText));
+          summary.append(toggle);
+          if (codePre) {
+            const wrap = document.createElement("button");
+            wrap.type = "button";
+            wrap.className = "article-copy-button";
+            wrap.textContent = "WRAP";
+            wrap.setAttribute("aria-label", "切换代码换行");
+            wrap.setAttribute("aria-pressed", "false");
+            wrap.addEventListener("click", (event) => {
+              event.preventDefault(); event.stopPropagation();
+              const wrapped = codePre.classList.toggle("is-wrapped");
+              wrap.setAttribute("aria-pressed", String(wrapped));
+              wrap.textContent = wrapped ? "UNWRAP" : "WRAP";
+            });
+            summary.append(wrap);
+          }
+          summary.append(createCopyButton(getText));
           return summary;
         }
 
@@ -239,7 +261,7 @@ const ARTICLE_NAV_ITEMS = [
             const details = document.createElement("details");
             details.className = "article-fold article-code-fold";
             details.open = true;
-            details.append(createSummary("CODE BUFFER", lang || "CODE", () => pre.textContent || ""));
+            details.append(createSummary("CODE BUFFER", lang || "CODE", () => pre.textContent || "", pre));
             const parent = pre.parentNode;
             if (!parent) return;
             parent.replaceChild(details, pre);

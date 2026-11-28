@@ -4,10 +4,20 @@ export type ThemeMode = "dark" | "light";
 
 const THEME_STORAGE_KEY = "ark.portal.theme.v1";
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+let themeChangeFrame: number | undefined;
 
 function applyTheme(theme: ThemeMode) {
   if (typeof document !== "undefined") {
-    document.documentElement.dataset.theme = theme;
+    const root = document.documentElement;
+    root.classList.add("yc-theme-changing");
+    root.dataset.theme = theme;
+    if (themeChangeFrame !== undefined) window.cancelAnimationFrame(themeChangeFrame);
+    themeChangeFrame = window.requestAnimationFrame(() => {
+      themeChangeFrame = window.requestAnimationFrame(() => {
+        root.classList.remove("yc-theme-changing");
+        themeChangeFrame = undefined;
+      });
+    });
   }
 }
 

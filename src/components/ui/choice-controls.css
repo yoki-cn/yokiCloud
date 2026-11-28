@@ -1,0 +1,31 @@
+.yc-choice-anchor { position:relative; min-width:0; width:100%; }
+.yc-choice-native { position:absolute!important; width:1px!important; height:1px!important; opacity:0; pointer-events:none; overflow:hidden; clip-path:inset(50%); }
+.yc-choice-trigger, .yc-choice-popup { --choice-bg:#111b24; --choice-text:#e8edf1; --choice-muted:#99aab6; --choice-border:#354652; --choice-accent:#67d4ff; --choice-hover:#20323f; color:var(--choice-text); }
+[data-theme="light"] :is(.yc-choice-trigger,.yc-choice-popup) { --choice-bg:#fffdf8; --choice-text:#26343b; --choice-muted:#6b777c; --choice-border:#c7c6be; --choice-accent:#176f83; --choice-hover:#e4eff0; }
+button.yc-choice-trigger { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-width:0; min-height:42px; padding:9px 12px; border:1px solid var(--choice-border); border-radius:9px; background:var(--choice-bg); font:inherit; font-size:.875rem; text-align:left; cursor:pointer; }
+.yc-choice-trigger > span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.yc-choice-trigger > svg { flex-shrink:0; color:var(--choice-accent); }
+.yc-choice-placeholder { color:var(--choice-muted); }
+.yc-choice-trigger:disabled { opacity:.55; cursor:not-allowed; }
+.yc-choice-trigger:focus-visible, .yc-choice-popup button:focus-visible { outline:2px solid var(--choice-accent); outline-offset:2px; }
+.yc-choice-trigger[aria-expanded="true"] { border-color:var(--choice-accent); }
+.yc-choice-trigger[aria-invalid="true"] { border-color:var(--yc-danger,#d96060); }
+.yc-choice-popup { position:fixed; z-index:1200; box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain; padding:6px; border:1px solid var(--choice-border); border-radius:12px; background:var(--choice-bg); box-shadow:0 12px 36px rgb(0 0 0 / .22); font-size:.875rem; }
+.yc-option-list button { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:10px 12px; border:0; border-radius:7px; background:transparent; color:inherit; text-align:left; line-height:1.5; cursor:pointer; overflow-wrap:anywhere; }
+.yc-option-list button:hover, .yc-option-list button:focus, .yc-option-list button[aria-selected="true"] { background:var(--choice-hover); }
+.yc-option-list button:disabled { opacity:.45; cursor:not-allowed; }
+.yc-option-list svg { flex-shrink:0; color:var(--choice-accent); }
+.yc-date-picker { padding:12px; }
+.yc-date-picker-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+.yc-date-picker button { border:0; background:transparent; color:inherit; border-radius:7px; cursor:pointer; }
+.yc-date-picker-head button { display:grid; place-items:center; width:32px; height:32px; }
+.yc-date-picker-week, .yc-date-picker-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
+.yc-date-picker-week span { text-align:center; padding:4px 0 8px; color:var(--choice-muted); font-size:.75rem; }
+.yc-date-picker-grid button { min-height:32px; padding:4px; font-variant-numeric:tabular-nums; }
+.yc-date-picker button:hover, .yc-date-picker button:focus { background:var(--choice-hover); }
+.yc-date-picker-grid [data-outside="true"] { color:var(--choice-muted); }
+.yc-date-picker-grid [aria-current="date"] { box-shadow:inset 0 0 0 1px var(--choice-accent); }
+.yc-date-picker-grid [aria-pressed="true"] { background:var(--choice-accent); color:var(--choice-bg); }
+.yc-date-picker button:disabled, .yc-date-picker button[aria-disabled="true"] { opacity:.35; cursor:not-allowed; }
+.yc-date-picker-footer { display:flex; justify-content:space-between; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid var(--choice-border); }
+.yc-date-picker-footer button { padding:6px 10px; }

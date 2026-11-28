@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StudyApp from '../../features/study/StudyApp';
+---
+<BaseLayout title="考研学习管理 | Yoki Cloud" description="浏览器本地保存的考研学习进度管理，支持多轮学习、页数记录、目标日期和完整备份。">
+  <StudyApp client:only="react" />
+  <noscript>考研学习管理需要启用 JavaScript 才能使用浏览器本地数据库。</noscript>
+</BaseLayout>

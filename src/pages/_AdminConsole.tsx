@@ -1,3 +1,4 @@
+import { FilePicker } from "../components/ui/FilePicker";
 import { sitePath } from "../utils/sitePath";
 import { notify, adminNotice as setNotice } from "../utils/notifications";
 import {
@@ -19,11 +20,10 @@ import {
   Save,
   ShieldCheck,
   Trash2,
-  Upload,
   UserCog,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import BackLink from "../components/ui/BackLink";
 
 import {
@@ -623,8 +623,6 @@ function createExportPackage(data: AdminDataset, adminUsers: AdminUser[]): Admin
 
 export default function AdminConsole({ algorithmImages = [] }: { algorithmImages?: string[] }) {
   const { isLight, toggleTheme } = useTheme();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const markdownInputRef = useRef<HTMLInputElement>(null);
   const [data, setData] = useLocalStorageState<AdminDataset>(STORAGE_KEY, createInitialDataset, {
     parse: (raw) => coerceDataset(JSON.parse(raw)) ?? createInitialDataset(),
   });
@@ -957,7 +955,6 @@ export default function AdminConsole({ algorithmImages = [] }: { algorithmImages
     setSelected((current) => ({ ...current, posts: data.posts.length }));
     setActiveSection("posts");
     setNotice(`已导入 ${loaded.length} 个 Markdown 文件并保存为本地草稿。公开 Blog 需要导出源文件并重新构建。`);
-    if (markdownInputRef.current) markdownInputRef.current.value = "";
   }
 
   async function loadMarkdownSource() {
@@ -1061,8 +1058,6 @@ export default function AdminConsole({ algorithmImages = [] }: { algorithmImages
       setNotice("已导入管理台数据包。");
     } catch {
       setNotice("导入失败，文件必须是管理台导出的 JSON 数据包。");
-    } finally {
-      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   }
 
@@ -1252,9 +1247,15 @@ export default function AdminConsole({ algorithmImages = [] }: { algorithmImages
           <AdminButton icon={Plus} tone="accent" onClick={addPost} disabled={!can("content.posts")}>
             新建文章
           </AdminButton>
-          <AdminButton icon={Upload} onClick={() => markdownInputRef.current?.click()} disabled={!can("content.posts")}>
-            上传 MD
-          </AdminButton>
+          <div className="w-full max-w-sm">
+            <AdminField label="上传 Markdown">
+              <FilePicker size="sm" accept=".md,text/markdown,text/plain" multiple disabled={!can("content.posts")}
+                onChange={event => {
+                  void handleMarkdownUpload(event.currentTarget.files).catch(() => setNotice("Markdown 文件读取失败，请重新选择。"));
+                  event.currentTarget.value = "";
+                }} />
+            </AdminField>
+          </div>
         </AdminToolbar>
       );
     }
@@ -1803,21 +1804,6 @@ export default function AdminConsole({ algorithmImages = [] }: { algorithmImages
       <LocalStyles />
       <div className="bg-grid fixed inset-0 pointer-events-none" />
       <div className="fixed inset-0 pointer-events-none opacity-20 grain" />
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="application/json,.json"
-        className="hidden"
-        onChange={(event) => importDataset(event.target.files?.[0])}
-      />
-      <input
-        ref={markdownInputRef}
-        type="file"
-        accept=".md,text/markdown,text/plain"
-        multiple
-        className="hidden"
-        onChange={(event) => handleMarkdownUpload(event.target.files)}
-      />
 
       <main className="relative mx-auto max-w-[1440px] px-4 py-6 md:px-6 md:py-8">
         <details className="mb-6 rounded-xl border border-[var(--yc-line)] bg-[var(--yc-surface)] p-4">
@@ -1845,9 +1831,15 @@ export default function AdminConsole({ algorithmImages = [] }: { algorithmImages
             <BackLink />
             <ThemeToggleButton isLight={isLight} onToggle={toggleTheme} />
             <HudChip tone="success">当前: {currentAdmin.username}</HudChip>
-            <AdminButton icon={FolderInput} onClick={() => fileInputRef.current?.click()} disabled={!can("system.import")}>
-              导入 JSON
-            </AdminButton>
+            <div className="w-full max-w-xs">
+              <AdminField label="导入 JSON 数据包">
+                <FilePicker size="sm" accept="application/json,.json" disabled={!can("system.import")}
+                  onChange={event => {
+                    void importDataset(event.currentTarget.files?.[0]);
+                    event.currentTarget.value = "";
+                  }} />
+              </AdminField>
+            </div>
             <AdminButton
               icon={Save}
               tone="accent"

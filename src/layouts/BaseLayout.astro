@@ -16,7 +16,7 @@ const {
   title = "Yoki Cloud",
   description = "Personal portal and browser start page.",
   canonical,
-  image,
+  image = Astro.site ? new URL(sitePath("/og-home.png"), Astro.site).toString() : undefined,
   type = "website",
   robots = "index,follow",
 } = Astro.props;
@@ -35,6 +35,7 @@ const canonicalUrl =
     <meta name="robots" content={robots} />
     <meta name="theme-color" content="#05070b" />
     {canonicalUrl ? <link rel="canonical" href={canonicalUrl} /> : null}
+    {Astro.site ? <link rel="sitemap" type="application/xml" href={new URL(sitePath("/sitemap.xml"), Astro.site).toString()} /> : null}
     <link rel="icon" href={sitePath("/favicon.ico")} sizes="any" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:type" content={type} />

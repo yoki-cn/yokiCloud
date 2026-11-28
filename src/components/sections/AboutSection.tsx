@@ -33,7 +33,7 @@ export default function AboutSection({ isLight, displayName, email, githubUrl, l
                 <div className="yc-hud-text text-[10px] text-[var(--yc-dim)]">OPERATOR FILE / PUBLIC</div>
                 <div className="heading-main mt-2 text-lg font-semibold text-[var(--yc-text)]">{displayName}</div>
                 <div className="text-muted-block mt-1 text-sm text-[var(--yc-muted)]">
-                  Product-oriented frontend developer / designer who enjoys calm, high-information interfaces.
+                  持续整理算法板子、实现边界与工程笔记；本站公开板库，也记录网站组件和文章。
                 </div>
               </div>
 
@@ -41,13 +41,13 @@ export default function AboutSection({ isLight, displayName, email, githubUrl, l
                 <div className="inner-elevated rounded-[var(--yc-radius-md)] border border-[var(--yc-line)] bg-[var(--yc-surface-inner)] p-3">
                   <div className="yc-hud-text text-[9px] text-[var(--yc-dim)]">FOCUS / 方向</div>
                   <div className="text-muted-block mt-1 text-[11px] leading-relaxed text-[var(--yc-muted)]">
-                    Web apps, design systems, performance, interaction architecture.
+                    数据结构、计算几何、图优化和可复用的算法实现。
                   </div>
                 </div>
                 <div className="inner-elevated rounded-[var(--yc-radius-md)] border border-[var(--yc-line)] bg-[var(--yc-surface-inner)] p-3">
                   <div className="yc-hud-text text-[9px] text-[var(--yc-dim)]">VALUES / 标准</div>
                   <div className="text-muted-block mt-1 text-[11px] leading-relaxed text-[var(--yc-muted)]">
-                    Clarity, maintainability, measurable impact.
+                    清楚标注内容状态、适用边界和可回溯的源码。
                   </div>
                 </div>
               </div>
@@ -73,20 +73,20 @@ export default function AboutSection({ isLight, displayName, email, githubUrl, l
             <div className="grid gap-3">
               {[
                 {
-                  label: "Frontend",
-                  items: ["React", "TypeScript", "Tailwind", "State Patterns"],
+                  label: "Algorithms",
+                  items: ["数据结构", "计算几何", "图优化", "数论"],
                 },
                 {
-                  label: "Mobile",
-                  items: ["Flutter", "Mini Program", "Cross-platform UX"],
+                  label: "Implementation",
+                  items: ["C++", "Markdown", "模板边界", "状态标注"],
                 },
                 {
-                  label: "Design",
-                  items: ["Figma", "Design Tokens", "Component Specs"],
+                  label: "Website",
+                  items: ["Astro", "React", "TypeScript", "Design Tokens"],
                 },
                 {
-                  label: "Product",
-                  items: ["Metrics", "Experimentation", "Roadmap"],
+                  label: "Publication",
+                  items: ["网页阅读", "全文检索", "Markdown", "PDF"],
                 },
               ].map((row) => (
                 <div

@@ -20,13 +20,14 @@
   --yc-corner-line: rgba(255, 255, 255, 0.18);
   --yc-text: rgba(255, 255, 255, 0.94);
   --yc-muted: rgba(255, 255, 255, 0.64);
-  --yc-dim: rgba(255, 255, 255, 0.42);
+  --yc-dim: rgba(255, 255, 255, 0.56);
   --yc-cyan: #67d4ff;
   --yc-cyan-soft: rgba(103, 212, 255, 0.16);
   --yc-amber: #ffb86b;
   --yc-amber-soft: rgba(255, 170, 88, 0.14);
   --yc-green: #98efba;
-  --yc-focus: color-mix(in srgb, var(--yc-cyan) 64%, transparent);
+  --yc-danger: #ff9b97;
+  --yc-focus: var(--yc-cyan);
   --yc-radius-sm: 8px;
   --yc-radius-md: 10px;
   --yc-radius-lg: 12px;
@@ -80,6 +81,14 @@
 
 .app-root .yc-page-frame { padding-left: var(--yc-page-gutter); padding-right: var(--yc-page-gutter); }
 
+/* Keep foreground and surface colors in sync while the theme variables change. */
+.yc-theme-changing .app-root,
+.yc-theme-changing .app-root *,
+.yc-theme-changing .app-root *::before,
+.yc-theme-changing .app-root *::after {
+  transition-duration: 0s !important;
+}
+
 [data-theme="light"] {
   color-scheme: light;
   --yc-bg-0: #f5f2ea;
@@ -94,13 +103,14 @@
   --yc-corner-line: rgba(126, 108, 82, 0.28);
   --yc-text: #171b22;
   --yc-muted: #4f5663;
-  --yc-dim: #69707c;
+  --yc-dim: #59616c;
   --yc-cyan: #176f83;
   --yc-cyan-soft: rgba(23, 111, 131, 0.12);
   --yc-amber: #8a5b12;
   --yc-amber-soft: rgba(184, 128, 35, 0.16);
   --yc-green: #226c45;
-  --yc-focus: rgba(23, 111, 131, 0.48);
+  --yc-danger: #a33732;
+  --yc-focus: var(--yc-cyan);
   --yc-shadow-edge: 0 0 0 1px rgba(15, 23, 42, 0.07);
   --yc-shadow-contact: 0 1px 2px rgba(15, 23, 42, 0.06);
   --yc-shadow-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.62);
@@ -263,6 +273,97 @@
   [data-theme="light"] .yc-scan-surface::after {
     background: linear-gradient(135deg, rgba(180, 160, 130, 0.13), var(--yc-amber-soft), transparent 58%);
   }
+
+  /* Optional paper index treatment. The dark terminal panel stays unchanged. */
+  [data-theme="light"] .yc-paper-panel {
+    background-color: var(--yc-surface);
+    background-image:
+      linear-gradient(to right, rgba(23, 111, 131, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(23, 111, 131, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+    box-shadow: 0 0 0 1px rgba(23, 111, 131, 0.16), var(--yc-shadow-contact), 0 18px 40px rgba(74, 91, 91, 0.09);
+  }
+
+  [data-theme="light"] .yc-paper-panel .yc-panel-head {
+    border-bottom-color: rgba(23, 111, 131, 0.22);
+    background: linear-gradient(90deg, rgba(23, 111, 131, 0.11), rgba(255, 253, 247, 0.82) 68%);
+  }
+
+  [data-theme="light"] .yc-paper-panel .yc-panel-body {
+    background: linear-gradient(180deg, rgba(255, 253, 247, 0.35), rgba(255, 253, 247, 0.78));
+  }
+
+  [data-theme="light"] .yc-paper-index-mark {
+    border-left: 3px solid var(--yc-cyan);
+    background: var(--yc-text);
+    color: var(--yc-surface-strong);
+    padding: 6px 9px;
+  }
+
+  .yc-route-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+    gap: 0.75rem;
+    position: relative;
+    background: linear-gradient(var(--yc-line-strong), var(--yc-line-strong)) left 0.75rem / 100% 1px no-repeat;
+  }
+
+  .yc-route-option {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 4.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding: 1.9rem 0.75rem 0.7rem;
+    border: 0;
+    border-bottom: 2px solid var(--yc-line-strong);
+    background: transparent;
+    color: var(--yc-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .yc-route-option:hover,
+  .yc-route-option.is-active {
+    border-bottom-color: var(--yc-cyan);
+    background: var(--yc-cyan-soft);
+  }
+
+  .yc-route-node {
+    position: absolute;
+    top: 0.25rem;
+    left: 0.55rem;
+    width: 1rem;
+    height: 1rem;
+    fill: var(--yc-surface);
+    stroke: var(--yc-cyan);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  .yc-route-option.is-active .yc-route-node { fill: var(--yc-cyan); }
+  [data-theme="light"] .yc-route-node { stroke: var(--yc-muted); }
+  [data-theme="light"] .yc-route-option:hover,
+  [data-theme="light"] .yc-route-option.is-active {
+    border-bottom-color: var(--yc-text);
+    background: var(--yc-surface-inner);
+  }
+  [data-theme="light"] .yc-route-option.is-active .yc-route-node {
+    fill: var(--yc-text);
+    stroke: var(--yc-text);
+  }
+  .yc-route-meta { color: var(--yc-muted); font-size: 0.6875rem; font-weight: 400; }
+}
+
+@media (max-width: 600px) {
+  .yc-route-list { background: none; }
+  .yc-route-option { min-height: 3.5rem; padding: 0.75rem 0.75rem 0.75rem 2.5rem; }
+  .yc-route-node { top: 1rem; left: 0.8rem; }
 }
 
 html,
@@ -277,6 +378,22 @@ body {
   color: var(--yc-text);
   font-family: var(--yc-font-body);
   text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-root .scanline,
+  .app-root .soft-pulse,
+  .app-root .portal-hover-scan,
+  .app-root .portal-tickflash {
+    animation: none !important;
+  }
+  .app-root .yc-unbounded-interactive,
+  .app-root .yc-interactive-surface,
+  .app-root button,
+  .app-root a {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

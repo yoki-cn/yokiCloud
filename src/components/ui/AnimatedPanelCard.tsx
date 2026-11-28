@@ -1,5 +1,5 @@
 import { sitePath } from "../../utils/sitePath";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { ComponentType, MouseEvent, ReactNode } from "react";
 
 import { fadeUp } from "../../motion/presets";
@@ -31,13 +31,14 @@ function MotionShell({
   index: number;
   className?: string;
 }) {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.div
       variants={fadeUp}
-      initial="hidden"
+      initial={reduceMotion ? "show" : "hidden"}
       whileInView="show"
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.32, delay: Math.min(index * 0.03, 0.15) }}
+      transition={{ duration: reduceMotion ? 0 : 0.32, delay: reduceMotion ? 0 : Math.min(index * 0.03, 0.15) }}
       className={className}
     >
       {children}

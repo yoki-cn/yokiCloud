@@ -12,6 +12,7 @@ export type ArchiveCardProps = {
   icon?: ComponentType<{ className?: string }>;
   chips?: Array<{ label: ReactNode; tone?: HudTone }>;
   meta?: ReactNode;
+  signal?: HudTone;
   actionLabel?: string;
   onClick?: () => void;
   href?: string;
@@ -26,20 +27,29 @@ export function ArchiveCard({
   icon,
   chips = [],
   meta,
+  signal,
   actionLabel = "OPEN NODE",
   onClick,
   href,
   className = "",
   children,
 }: ArchiveCardProps) {
+  const actionable = Boolean(href || onClick);
+  const signalClass = signal && {
+    neutral: "bg-[var(--yc-line-strong)]",
+    accent: "bg-[var(--yc-cyan)]",
+    warm: "bg-[var(--yc-amber)]",
+    success: "bg-[var(--yc-green)]",
+  }[signal];
   const content = (
     <div
       className={cx(
-        "yc-scan-surface yc-elevation-panel yc-interactive-surface group h-full rounded-[var(--yc-radius-lg)] border-0 bg-[var(--yc-surface)] p-4 text-left transition",
-        "hover:bg-[var(--yc-surface-strong)]",
+        "yc-scan-surface yc-elevation-panel group h-full rounded-[var(--yc-radius-lg)] border-0 bg-[var(--yc-surface)] p-4 text-left transition",
+        actionable && "yc-interactive-surface hover:bg-[var(--yc-surface-strong)]",
         className
       )}
     >
+      {signalClass ? <span aria-hidden="true" className={cx("absolute left-0 top-4 h-9 w-[3px]", signalClass)} /> : null}
       <div className="relative z-10 flex h-full flex-col gap-3">
         <HudLabel eyebrow={eyebrow} title={title} desc={desc} icon={icon} />
         {chips.length ? (
@@ -53,11 +63,11 @@ export function ArchiveCard({
         ) : null}
         {children}
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">
-          <div className="yc-hud-text min-w-0 truncate text-[9px] text-[var(--yc-dim)]">{meta}</div>
-          <div className="yc-hud-text inline-flex shrink-0 items-center gap-1.5 text-[9px] text-[var(--yc-muted)] group-hover:text-[var(--yc-text)]">
+          <div className="yc-hud-text min-w-0 truncate text-[10px] text-[var(--yc-dim)]">{meta}</div>
+          {actionable ? <div className="yc-hud-text inline-flex shrink-0 items-center gap-1.5 text-[10px] text-[var(--yc-muted)] group-hover:text-[var(--yc-text)]">
             {actionLabel}
             <ArrowUpRight className="h-3.5 w-3.5" />
-          </div>
+          </div> : null}
         </div>
       </div>
     </div>

@@ -28,7 +28,7 @@ export function Pill({ children, tint = "neutral", className = "" }: PillProps) 
         "inline-flex items-center gap-1",
         "px-2 py-0.5",
         "rounded-[var(--yc-radius-sm)] border",
-        "text-[9px]",
+        "text-[10px]",
         map[tint] || map.neutral,
         className
       )}

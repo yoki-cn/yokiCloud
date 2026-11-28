@@ -1,6 +1,6 @@
+import { DateControl, SelectControl } from "./ChoiceControls";
+import "./form-controls.css";
 import {
-  useEffect,
-  useRef,
   type ButtonHTMLAttributes,
   type ComponentType,
   type InputHTMLAttributes,
@@ -9,10 +9,11 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 
-import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 import Panel from "./Panel";
 import { UnboundedSurface } from "./UnboundedSurface";
 import { cx } from "./cx";
+import { FormField, type FormFieldProps } from "./FormField";
+import { Modal, type ModalProps } from "./Modal";
 
 export type AdminTone = "neutral" | "accent" | "warm" | "danger" | "success";
 
@@ -89,44 +90,25 @@ export function AdminButton({
   );
 }
 
-export type AdminFieldProps = {
-  label: string;
-  hint?: string;
-  error?: string;
-  children: ReactNode;
-  className?: string;
-};
+export type AdminFieldProps = FormFieldProps;
 
-export function AdminField({ label, hint, error, children, className }: AdminFieldProps) {
-  return (
-    <label className={cx("grid gap-2", className)}>
-      <span className="yc-hud-text text-[9px] text-[var(--yc-dim)]">{label}</span>
-      {children}
-      {hint ? <span className="text-[11px] leading-relaxed text-[var(--yc-dim)]">{hint}</span> : null}
-      {error ? <span className="text-[11px] leading-relaxed text-red-700 dark:text-red-200">{error}</span> : null}
-    </label>
-  );
-}
+export function AdminField(props: AdminFieldProps) { return <FormField {...props} />; }
 
-const controlClass =
-  "w-full rounded-[var(--yc-radius-sm)] border border-[var(--yc-line)] bg-[var(--yc-surface-inner)] text-[var(--yc-text)] shadow-none transition placeholder:text-[var(--yc-dim)] focus:border-[var(--yc-line-strong)] focus:bg-[var(--yc-surface)] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--yc-focus)]";
+const controlClass = "w-full";
 
 export function AdminTextInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cx(controlClass, "h-9 px-3 text-sm", className)} {...props} />;
+  if (props.type === "date") return <DateControl {...props} className={className} />;
+  return <input className={cx(controlClass, "yc-form-control yc-text-input h-9 px-3 text-sm", className)} {...props} />;
 }
 
-export function AdminSelect({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select className={cx(controlClass, "h-9 px-3 text-sm", className)} {...props}>
-      {children}
-    </select>
-  );
+export function AdminSelect(props: SelectHTMLAttributes<HTMLSelectElement>) {
+  return <SelectControl {...props} />;
 }
 
 export function AdminTextarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
-      className={cx(controlClass, "min-h-28 resize-y px-3 py-2 text-sm leading-relaxed", className)}
+      className={cx(controlClass, "yc-form-control yc-textarea min-h-28 resize-y px-3 py-2 text-sm leading-relaxed", className)}
       {...props}
     />
   );
@@ -245,91 +227,8 @@ export function AdminSwitch({
   );
 }
 
-export type AdminModalProps = {
-  open: boolean;
-  label: string;
-  sublabel?: string;
-  right?: ReactNode;
-  children: ReactNode;
-  footer?: ReactNode;
-  onClose: () => void;
-  size?: "md" | "lg" | "xl";
-  className?: string;
-  bodyClassName?: string;
-};
-
-export function AdminModal({
-  open,
-  label,
-  sublabel,
-  right,
-  children,
-  footer,
-  onClose,
-  size = "lg",
-  className,
-  bodyClassName,
-}: AdminModalProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-  useBodyScrollLock(open);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const frame = window.requestAnimationFrame(() => dialogRef.current?.focus({ preventScroll: true }));
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onCloseRef.current();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      document.removeEventListener("keydown", handleKeyDown);
-      previousFocus?.focus({ preventScroll: true });
-    };
-  }, [open]);
-
-  if (!open) return null;
-
-  const sizeClass = {
-    md: "max-w-2xl",
-    lg: "max-w-4xl",
-    xl: "max-w-6xl",
-  }[size];
-
-  return (
-    <div className="fixed inset-0 z-50">
-      <div className="absolute inset-0 bg-black/70" onClick={onClose} />
-      <div className="absolute inset-0 overflow-y-auto" onClick={onClose}>
-        <div className="flex min-h-full items-start justify-center px-4 py-6 md:py-10">
-          <div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={label}
-            tabIndex={-1}
-            className={cx("w-full outline-none", sizeClass)}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <Panel
-              label={label}
-              sublabel={sublabel}
-              right={right}
-              elevation="modal"
-              className={cx("w-full", className)}
-            >
-              <div className={cx("grid min-w-0 gap-4", bodyClassName)}>
-                {children}
-                {footer ? <div className="border-t border-[var(--yc-line)] pt-4">{footer}</div> : null}
-              </div>
-            </Panel>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+export type AdminModalProps = ModalProps;
+export function AdminModal(props: AdminModalProps) { return <Modal {...props} />; }
 
 export function AdminStatStrip({
   items,

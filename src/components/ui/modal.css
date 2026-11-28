@@ -1,0 +1,14 @@
+.yc-modal-layer { position:fixed; inset:0; z-index:1000; background:rgb(0 0 0 / .65); }
+.yc-modal-position { display:flex; min-height:100%; align-items:center; justify-content:center; padding:24px; }
+.yc-modal-dialog { min-width:0; width:100%; }
+.yc-modal-layer .yc-modal-panel.panel { background:var(--yc-modal-bg, #0b1016); color:var(--yc-text); max-height:calc(100dvh - 48px); overflow:hidden; clip-path:none; }
+.yc-modal-panel > .yc-panel-head { flex-shrink:0; align-items:center; }
+.yc-modal-panel > .yc-panel-body { overflow-y:auto; overscroll-behavior:contain; }
+.yc-modal-actions { display:flex; align-items:center; gap:8px; }
+.yc-modal-close { border:1px solid var(--yc-line-strong); border-radius:8px; display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; padding:0; font-size:24px; line-height:1; background:var(--yc-surface-inner); color:var(--yc-text); white-space:nowrap; cursor:pointer; }
+.yc-modal-close:focus-visible { outline:2px solid var(--yc-cyan); outline-offset:2px; }
+@media(max-width:640px) { .yc-modal-position { padding:12px; } .yc-modal-layer .yc-modal-panel.panel { max-height:calc(100dvh - 24px); } }
+
+:root[data-theme="light"] { --yc-modal-bg:#fffdf7; }
+
+.yc-modal-panel > .yc-panel-head .yc-hud-text { font-size:.95rem; letter-spacing:normal; line-height:1.5; color:var(--yc-text); }
