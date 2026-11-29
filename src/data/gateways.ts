@@ -16,6 +16,13 @@ export const DEPOT_SITE_URL = siteConfig.externalRoutes.depot;
 
 export const PRIMARY_GATEWAYS: Gateway[] = [
   {
+    code: "ALGO-01",
+    cn: "算法板子库",
+    en: "ALGORITHMS",
+    desc: "算法模板 / 分类检索 / 学习与竞赛速查。",
+    href: "/algorithms/",
+  },
+  {
     code: "STUDY-01",
     cn: "考研学习管理",
     en: "STUDY",

@@ -376,33 +376,29 @@ try {
     const capture = await command("Page.captureScreenshot", { format:"png", captureBeyondViewport:false });
     await writeFile(`.local-backups/study-screenshots/transfer-modal-${width}.png`, Buffer.from(capture.data, "base64"));
   }
+  await click("导入科目");
   await evaluate(`(() => {
-    const input = document.querySelector('[aria-label="单科目导入导出"] input[type=file]');
+    const input = document.querySelector('[aria-label="导入科目"] input[type=file]');
     const dt = new DataTransfer();
     dt.items.add(new File([JSON.stringify({format:'yokiCloud-study-subject-template',version:1,subject:{name:'浏览器导入科目'},outline:[{name:'知识点',pages:8}]})], 'subject.json', {type:'application/json'}));
     input.files = dt.files; input.dispatchEvent(new Event('change', {bubbles:true}));
   })()`);
-  await waitFor(`document.body.textContent.includes('确认新增科目')`);
-  assert(await evaluate(`document.querySelector('[aria-label="单科目导入导出"] .yc-file-picker-name').textContent === 'subject.json'`));
+  await waitFor(`document.body.textContent.includes('文件校验通过')`);
+  assert(await evaluate(`document.querySelector('[aria-label="导入科目"] .yc-file-picker-name').textContent === 'subject.json'`));
   await click("确认新增科目");
   await waitFor(`document.body.textContent.includes('科目已导入，其他科目保持不变')`);
   assert(await evaluate(`Array.from(document.querySelectorAll('option')).some(o=>o.textContent==='浏览器导入科目')`));
   console.log("PASS opaque centered scrollable modal at 320/390/1440px and single subject file import");
+  await evaluate(`document.querySelector('[aria-label="关闭弹窗"]').click()`);
+  await click("数据管理");
   await click("重置学习数据");
-  await waitFor(`document.querySelectorAll('[role="dialog"]').length===2`);
-  await command("Input.dispatchKeyEvent", {
-    type: "keyDown",
-    key: "Escape",
-    code: "Escape",
-    windowsVirtualKeyCode: 27,
-  });
   await waitFor(`document.querySelectorAll('[role="dialog"]').length===1`);
   assert(
     await evaluate(
       `Boolean(document.querySelector('[aria-label="关闭弹窗"]'))`,
     ),
   );
-  console.log("PASS nested confirmation Escape closes only the top dialog");
+  console.log("PASS reset uses a standalone confirmation dialog");
   await command("Input.dispatchKeyEvent", {
     type: "keyDown",
     key: "Escape",

@@ -275,8 +275,7 @@ export function QuickStudyRecorder(p: StudySlotProps) {
   );
 }
 export function LocalDataStatus(p: StudySlotProps) {
-  const a = useAsyncAction(),
-    s = p.storage;
+  const s = p.storage;
   const labels = {
     loading: "初始化中",
     saving: "正在保存",
@@ -293,52 +292,24 @@ export function LocalDataStatus(p: StudySlotProps) {
         {p.data.meta.backupRevision !== p.data.meta.revision
           ? "有未备份修改"
           : "导出后无修改"}</span>
+        <span className="yc-status-tag" data-persistence={s.persistence}>浏览器持久化 · {s.persistence}</span>
       </p>
       {s.error && (
         <p role="alert" className="yc-data-error">
           {s.error}
         </p>
       )}
-      <details className="yc-storage-details">
-        <summary>保存、备份与持久化</summary>
+      <div className="yc-storage-details">
         <dl className="yc-storage-stats">
           <div><dt>知识点</dt><dd>{p.data.nodes.filter(n => n.type === "point" && !n.deleted).length}</dd></div>
           <div><dt>学习日志</dt><dd>{p.data.logs.length}</dd></div>
           <div><dt>估算数据大小</dt><dd>{(new Blob([JSON.stringify(p.data)]).size / 1024).toFixed(1)} KB</dd></div>
         </dl>
-        <div className="yc-storage-note"><strong>浏览器持久化 · {s.persistence}</strong><p>持久化授权可降低数据被清理的风险。请定期导出备份，并确认下载文件已保存。</p></div>
+        <div className="yc-storage-note"><p>持久化授权可降低数据被清理的风险。请定期导出备份，并确认下载文件已保存。</p></div>
         <div className="yc-data-actions">
-          <ArkButton
-            disabled={s.status === "saving" || a.pending}
-            onClick={() => void a.run(s.onExport)}
-          >
-            {s.status === "failed" ? "导出未保存草稿" : "导出备份"}
-          </ArkButton>
-          <ArkButton disabled={p.disabled} onClick={s.onImport}>
-            导入科目 / 备份
-          </ArkButton>
           <ArkButton onClick={s.onOpenSettings}>数据设置</ArkButton>
-          <ArkButton
-            disabled={a.pending}
-            onClick={() => void a.run(s.onRequestPersistence)}
-          >
-            申请持久化
-          </ArkButton>
-          {s.status === "failed" && (
-            <ArkButton
-              disabled={a.pending}
-              onClick={() => void a.run(s.onRetry)}
-            >
-              重试保存
-            </ArkButton>
-          )}
         </div>
-        {a.error && (
-          <p role="alert" className="yc-data-error">
-            {a.error}
-          </p>
-        )}
-      </details>
+      </div>
     </ChartContainer>
   );
 }

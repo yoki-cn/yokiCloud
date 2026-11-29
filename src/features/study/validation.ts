@@ -330,7 +330,7 @@ export interface Backup {
   data: StudyData;
 }
 export function parseBackup(text: string): Backup {
-  const b = JSON.parse(text) as Backup;
+  const b = JSON.parse(text.replace(/^\uFEFF/, "").trim()) as Backup;
   requireValue(
     b?.app === "yokiCloud-study-tracker" && b.version === 2,
     "不是兼容的学习管理备份",

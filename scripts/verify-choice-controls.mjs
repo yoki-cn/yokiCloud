@@ -145,13 +145,13 @@ try {
  assert(await evaluate(`document.querySelector('[name=format]').value==='local'`));
  await openDate(); await click('清空'); assert(await evaluate(`document.querySelector('[name=exam]').value===''`));
  await click('数据管理'); await waitFor(`document.querySelector('[aria-modal=true]')`);
- await evaluate(`document.querySelector('[aria-label="单科目导入导出"] .yc-choice-trigger').click()`);
- // An empty subject list keeps the export selector disabled.
- assert(await evaluate(`!document.querySelector('[role=listbox]')`));
+ await click('导出数据'); await evaluate(`document.querySelector('[aria-label="导出数据"] .yc-choice-trigger').click()`);
+ assert(await evaluate(`!!document.querySelector('[role=listbox]')`));
+ await command('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
  await evaluate(`document.querySelector('[aria-label="关闭弹窗"]').click()`);
  await click('系统设置'); await fillForm('新科目名称',{name:'弹窗选择验收',weight:'1'});
  await click('数据管理'); await waitFor(`document.querySelector('[aria-modal=true]')`);
- await evaluate(`document.querySelector('[aria-label="单科目导入导出"] .yc-choice-trigger').click()`); await waitFor(`document.querySelector('[role=listbox]')`);
+ await click('导出数据'); await evaluate(`document.querySelector('[aria-label="导出数据"] .yc-choice-trigger').click()`); await waitFor(`document.querySelector('[role=listbox]')`);
  await command('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
  assert(await evaluate(`!document.querySelector('[role=listbox]') && !!document.querySelector('[aria-modal=true]')`));
  await command('Page.navigate',{url:origin+'/yokiCloud/ui-kit/'}); await waitFor(`document.querySelector('[data-choice-demo]')`);

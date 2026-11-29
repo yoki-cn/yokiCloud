@@ -1,3 +1,4 @@
+import { prepareOutlineUpdate, type OutlineUpdate } from "./outlineUpdate";
 import { appendSubject, type SubjectPackage } from "./subjectTransfer";
 import {
   aggregate,
@@ -25,6 +26,7 @@ export type EditNode = {
   note: string;
 };
 export type StudyCommand =
+  | { type: "updateOutline"; value: OutlineUpdate }
   | { type: "importSubject"; value: SubjectPackage }
   | { type: "subject"; id?: string; name: string; weight: number }
   | { type: "equalWeights" }
@@ -154,6 +156,12 @@ export function execute(input: StudyData, command: StudyCommand): StudyData {
   const c = command;
   const now = new Date().toISOString();
   switch (c.type) {
+    case "updateOutline": {
+      const result = prepareOutlineUpdate(d, c.value);
+      if (!result.added.length) throw new Error("没有新增内容，请检查重复项或更换更新方式");
+      d.nodes = result.data.nodes;
+      break;
+    }
     case "importSubject":
       appendSubject(d, c.value);
       break;

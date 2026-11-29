@@ -185,3 +185,23 @@ Study 适配层新增 `SubjectTransfer`，可嵌入数据设置或其他管理�
 `DateControl` 与 `SelectControl` 已替换通用表单中的原生弹出界面，`AdminTextInput type="date"` 和 `AdminSelect` 自动接入。旧版说明中的原生日历面板已不再适用。触发器、选项、选中标记、日期网格及浮层均使用网站深浅主题。
 
 保留原有 `value/defaultValue`、`name`、`required`、`disabled`、`onChange` 和表单提交接口。日期支持 `min/max`、今天、清空、方向键移动日期、Home/End、PageUp/PageDown 切月及 Shift+PageUp/PageDown 切年。下拉支持方向键、Home/End、Enter/空格、禁用选项及多选。Esc 关闭并归还焦点，点击外部关闭；浮层根据视口空间上下翻转，在管理弹窗内也可使用。UI Kit 包含受控日期与下拉的交互示例。
+
+### 独立数据操作视图
+
+`SubjectTransfer` 仅负责新增导入；`StudyExport` 仅负责完整/单科目导出；`StudyRestore` 负责完整备份校验、预览及输入确认；`StudyReset` 负责重置确认。均从 `ui/study` 导出，并使用 `StudySlotProps`。`BackupManager` 只提供导航入口，通过 `storage.onImport/onOpenExport/onOpenRestore/onOpenReset` 切换同级弹窗，不嵌套操作窗口。
+
+导入选择文件后显示处理中、校验失败或内容预览，确认按钮在未通过校验时禁用。错误后可重新选择同一文件；UTF-8 BOM 被移除后解析。单科目导入始终新增副本并保留原数据及轮次。完整恢复必须输入“覆盖恢复”，导出完成提示仅表示下载已发起。
+
+回归：`node scripts/verify-study-transfer.mjs` 使用临时浏览器配置，覆盖错误重试、BOM、追加导入后的刷新、导出内容、恢复确认、弹窗隔离和首页入口。
+
+### 更新已有科目
+
+`SubjectUpdater` 是独立的科目更新视图，使用 `storage.onOpenUpdate/onClose` 导航。入口位于数据管理、系统设置及科目详情。`parseOutlineUpdate` 支持原始章节数组、科目模板、`{format:"yokiCloud-study-outline-update",version:1,outline:[...]}`。节点字段为 `name`（必填）、`children`（有此字段即章节）、`pages`（知识点正整数页数，可缺省待配置）、`note`（可选文本）。
+
+提交命令为 `updateOutline`，value 包括 `subjectId`、`parentId`（null 表示根目录）、`mode`（append/merge）和 `outline`。目标由用户明确选择，不采用文件内的数据库 ID。追加允许同名并预警；合并只匹配同父级同名同类型节点，同名知识点保留并跳过，多匹配/类型冲突拒绝提交。预览和提交共用 `prepareOutlineUpdate`，提交重新检查最新数据，以事务一次保存；失败不产生部分更新。没有新增项时禁用确认。
+
+保留原有节点、学习进度、日志和轮次；新增知识点从零开始并沿用现有范围规则，分母变化可能使总进度下降。成功后可定位新增内容。单次限制 100 MB、20000 节点、100 层。
+
+数据设置现在打开数据管理窗口；持久化操作显示处理中、成功、未授权或不支持原因，不假设浏览器一定弹出授权窗口。
+
+本地数据状态板块始终展示，不再折叠。持久化授权与保存、备份状态使用同组标签；板块唯一操作为“数据设置”。具体数据操作和持久化申请统一进入管理弹窗，操作弹窗可返回数据设置；保存失败时的重试入口也位于管理弹窗。

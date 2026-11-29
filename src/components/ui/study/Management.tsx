@@ -1,13 +1,12 @@
+import { parseOutlineUpdate, prepareOutlineUpdate, type OutlineUpdate } from "../../../features/study/outlineUpdate";
 import { FilePicker } from "../FilePicker";
 import { exportSubject, parseSubjectFile, downloadSubjectJson, subjectTemplate, type SubjectPackage } from "../../../features/study/subjectTransfer";
 import { PersistenceManager, GoalDateEditor } from "../data/ItemViews";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ArkButton } from "../ArkButton";
 import { FormField } from "../FormField";
 import {
   EntityEditor,
-  RestoreConfirmDialog,
-  DataResetDialog,
   ConfirmAction,
   OutlineImporter as Importer,
   type EntityField,
@@ -17,7 +16,6 @@ import {
   DateRangePicker,
   useAsyncAction,
 } from "../data/DataControls";
-import { ChartContainer } from "../data/DataViews";
 import {
   ancestors,
   dayNumber,
@@ -584,123 +582,158 @@ export function SubjectTransfer(p: StudySlotProps) {
   const a = useAsyncAction();
   const [packages, setPackages] = useState<SubjectPackage[]>([]);
   const [selected, setSelected] = useState("0");
-  const [exportId, setExportId] = useState("");
   const [message, setMessage] = useState("");
-  const subjects = p.data.subjects.filter(s => !s.deleted);
   const chosen = packages[Number(selected)];
-  return <section className="yc-data-view" aria-label="单科目导入导出">
-    <h3>单科目导入导出</h3>
-    <p>导入会新增独立科目副本，保留其他科目。同名自动加后缀，学习轮次独立保留。</p>
-    <div className="yc-data-actions">
-      <ArkButton onClick={() => downloadSubjectJson(subjectTemplate, "study-subject-template.json")}>下载科目模板</ArkButton>
-    </div>
-    <OptionSelector label="导出科目" disabled={!subjects.length || p.disabled} value={exportId || subjects[0]?.id || ""} onChange={setExportId} options={subjects.map(s => ({ id: s.id, label: s.name }))} />
-    <ArkButton disabled={p.disabled || !subjects.length} onClick={() => void a.run(async () => {
-      downloadSubjectJson(exportSubject(p.data, exportId || subjects[0].id), "study-subject.json");
-    })}>导出单个科目</ArkButton>
-    <FormField label="选择单科目 JSON、科目模板或完整备份">
-      <FilePicker accept=".json,application/json" disabled={p.disabled || a.pending} onChange={e => {
-        const file = e.target.files?.[0]; e.target.value = ""; setPackages([]); setMessage("");
-        if (file) void a.run(async () => {
-          if (file.size > 100 * 1024 * 1024) throw new Error("文件超过100MB");
+  return <section className="yc-data-view" aria-label="导入科目">
+    <p>新增独立科目，保留已有数据；同名科目自动改名。完整备份也可在这里提取单个科目。</p>
+    <FormField label="1 · 选择 JSON 文件" hint="支持科目模板、单科目导出文件、完整备份；最大 100 MB。" error={a.error}>
+      <FilePicker accept=".json,application/json" busy={a.pending} disabled={p.disabled} onChange={e => {
+        const file = e.target.files?.[0]; e.target.value = "";
+        if (!file) return;
+        setPackages([]); setMessage("");
+        void a.run(async () => {
+          if (file.size > 100 * 1024 * 1024) throw new Error("文件超过 100 MB，请拆分后重试。");
           const list = parseSubjectFile(await file.text());
-          if (!list.length) throw new Error("文件中没有可导入的科目");
+          if (!list.length) throw new Error("文件中没有可导入的科目。");
           setPackages(list); setSelected("0");
         });
       }} />
     </FormField>
-    {chosen && <>
-      <OptionSelector label="选择要导入的科目" value={selected} onChange={setSelected} options={packages.map((v, i) => ({ id: String(i), label: v.data.subjects[0].name }))} />
-      <p>将新增「{chosen.data.subjects[0].name}」：{chosen.data.nodes.length} 个目录节点、{chosen.data.logs.length} 条学习日志、{chosen.data.rounds.length} 个独立轮次。导入后请切换到该科目的轮次查看进度。</p>
-      <ArkButton disabled={p.disabled || a.pending} onClick={() => void a.run(async () => {
-        await p.dispatch({ type: "importSubject", value: chosen });
-        setPackages([]); setMessage("科目已导入，其他科目保持不变。请切换到导入的学习轮次查看。");
-      })}>确认新增科目</ArkButton>
-      <ArkButton disabled={a.pending} onClick={() => setPackages([])}>取消导入</ArkButton>
-    </>}
-    {message && <p role="status">{message}</p>}
-    {a.error && <p role="alert" className="yc-data-error">{a.error}</p>}
+    <p role="status" aria-live="polite">{a.pending ? "正在处理，请稍候…" : message || (chosen ? "文件校验通过，请检查以下预览并确认导入。" : "选择文件后会显示校验结果和导入预览。")}</p>
+    {chosen && <div className="yc-storage-note">
+      <h3>2 · 检查导入内容</h3>
+      <OptionSelector label="选择要导入的科目" disabled={a.pending} value={selected} onChange={setSelected} options={packages.map((v, i) => ({ id: String(i), label: v.data.subjects[0].name }))} />
+      <p>将新增「{chosen.data.subjects[0].name}」：{chosen.data.nodes.length} 个目录节点、{chosen.data.logs.length} 条学习日志、{chosen.data.rounds.length} 个独立轮次。</p>
+      <p>导入后在页面顶部选择该科目及其独立学习轮次，即可查看进度。</p>
+    </div>}
+    <ArkButton disabled={!chosen || p.disabled || a.pending} onClick={() => void a.run(async () => {
+      await p.dispatch({ type: "importSubject", value: chosen });
+      setPackages([]); setMessage("科目已导入，其他科目保持不变。可关闭弹窗查看，或继续选择另一个文件。");
+    })}>{a.pending ? "处理中…" : "确认新增科目"}</ArkButton>
+    <ArkButton disabled={a.pending} onClick={() => downloadSubjectJson(subjectTemplate, "study-subject-template.json")}>下载科目模板</ArkButton>
   </section>;
 }
+
+export function StudyExport(p: StudySlotProps) {
+  const a = useAsyncAction();
+  const [scope, setScope] = useState("all");
+  const [subjectId, setSubjectId] = useState(p.data.subjects.find(s => !s.deleted)?.id ?? "");
+  const [done, setDone] = useState(false);
+  return <section className="yc-data-view" aria-label="导出数据">
+    <OptionSelector label="导出范围" value={scope} disabled={a.pending} onChange={v => {setScope(v);setDone(false);}} options={[{id:"all",label:"完整备份"},{id:"subject",label:"单个科目"}]} />
+    {scope === "subject" && <OptionSelector label="导出科目" value={subjectId} disabled={a.pending} onChange={v => {setSubjectId(v);setDone(false);}} options={p.data.subjects.filter(s => !s.deleted).map(s => ({id:s.id,label:s.name}))} />}
+    <p>{scope === "all" ? "包含全部科目、学习记录、轮次和设置，可用于完整恢复。" : "包含所选科目的目录、记录和轮次，可在其他设备新增导入。"}</p>
+    <ArkButton disabled={a.pending || p.storage.status === "saving" || (scope === "subject" && !subjectId)} onClick={() => void a.run(async () => {
+      setDone(false);
+      if (scope === "all") await p.storage.onExport();
+      else downloadSubjectJson(exportSubject(p.data, subjectId), "study-subject.json");
+      setDone(true);
+    })}>{a.pending ? "正在导出…" : "下载 JSON 文件"}</ArkButton>
+    {done && <p role="status">已发起下载，请在浏览器下载列表中确认文件已保存。</p>}
+    {a.error && <p role="alert">{a.error}</p>}
+  </section>;
+}
+
+export function StudyRestore(p: StudySlotProps) {
+  const a = useAsyncAction();
+  const [backup, setBackup] = useState<Backup | null>(null);
+  const [confirmation, setConfirmation] = useState("");
+  const [done, setDone] = useState(false);
+  return <section className="yc-data-view" aria-label="恢复完整备份">
+    <p>恢复将覆盖全部学习数据。若只需新增一个科目，请关闭此窗口并使用“导入科目”。恢复前请先导出当前数据。</p>
+    <FormField label="选择完整备份 JSON" error={a.error}>
+      <FilePicker accept=".json,application/json" busy={a.pending} disabled={p.disabled} onChange={e => {
+        const file = e.target.files?.[0]; e.target.value = "";
+        if (!file) return;
+        setBackup(null); setConfirmation(""); setDone(false);
+        void a.run(async () => {
+          if (file.size > 100 * 1024 * 1024) throw new Error("文件超过 100 MB");
+          setBackup(parseBackup(await file.text()));
+        });
+      }} />
+    </FormField>
+    <p role="status">{a.pending ? "正在处理，请稍候…" : done ? "完整备份已恢复。" : backup ? "备份校验通过，请核对内容。" : "选择文件后会显示恢复预览。"}</p>
+    {backup && <>
+      <p>{backup.data.subjects.length} 个科目 · {backup.data.nodes.length} 个节点 · {backup.data.logs.length} 条日志<br />导出时间：{backup.exportedAt}</p>
+      <FormField label="输入“覆盖恢复”确认替换全部数据"><input className="yc-transfer-confirm" value={confirmation} disabled={a.pending} onChange={e => setConfirmation(e.target.value)} /></FormField>
+      <ArkButton disabled={p.disabled || a.pending || confirmation !== "覆盖恢复"} onClick={() => void a.run(async () => {
+        await p.storage.onRestore(backup); setBackup(null); setDone(true);
+      })}>确认覆盖恢复</ArkButton>
+    </>}
+  </section>;
+}
+
 export function BackupManager(p: StudySlotProps) {
-  const [backup, setBackup] = useState<Backup | null>(null),
-    a = useAsyncAction();
-  return (
-    <ChartContainer label="备份与恢复">
-      <SubjectTransfer {...p} />
-      <hr />
-      <h3>完整备份与覆盖恢复</h3>
-      <dl className="yc-storage-stats yc-backup-stats">
-        <div><dt>当前修订</dt><dd>{p.data.meta.revision}</dd></div>
-        <div><dt>最近导出</dt><dd>{p.data.meta.backupAt ? new Date(p.data.meta.backupAt).toLocaleString() : "尚未导出"}</dd></div>
-        <div><dt>最近导入</dt><dd>{p.data.meta.importedAt ? new Date(p.data.meta.importedAt).toLocaleString() : "尚未导入"}</dd></div>
-      </dl>
-      <ArkButton
-        disabled={p.storage.status === "saving" || a.pending}
-        onClick={() => void a.run(p.storage.onExport)}
-      >
-        {p.storage.status === "failed" ? "导出未保存草稿" : "导出完整备份"}
-      </ArkButton>
-      <p>下载发起后请自行确认文件已保存。持久化授权不能替代备份。</p>
-      <FormField label="选择 JSON 备份进行恢复">
-        <FilePicker
-          accept=".json,application/json"
-          disabled={p.disabled}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            setBackup(null);
-            if (file)
-              void a.run(async () => {
-                if (file.size > 100 * 1024 * 1024)
-                  throw new Error("备份超过100MB");
-                setBackup(parseBackup(await file.text()));
-              });
-          }}
-        />
-      </FormField>
-      {backup && (
-        <RestoreConfirmDialog
-          label="确认覆盖恢复"
-          disabled={p.disabled}
-          description={`已验证备份：${backup.data.subjects.length} 个科目、${backup.data.nodes.length} 个节点、${backup.data.logs.length} 条日志，导出于 ${backup.exportedAt}。覆盖当前数据，失败保留原数据库。`}
-          onConfirm={async () => {
-            await p.storage.onRestore(backup);
-            setBackup(null);
-          }}
-        />
-      )}
-      <PersistenceManager
-        status={p.storage.persistence}
-        onRequest={p.storage.onRequestPersistence}
-      />
-      <DataResetDialog
-        label="重置学习数据"
-        disabled={p.disabled}
-        confirmationText="重置学习数据"
-        description="将替换当前学习数据库，其他网站数据不受影响。请先导出备份，再输入确认文本。"
-        onConfirm={p.storage.onReset}
-      />
-      {p.storage.status === "failed" && (
-        <>
-          <ArkButton
-            disabled={a.pending}
-            onClick={() => void a.run(p.storage.onRetry)}
-          >
-            重试保存
-          </ArkButton>
-          <ConfirmAction
-            label="放弃草稿并重新加载"
-            description="请先导出草稿，重新加载将丢弃未保存修改。"
-            onConfirm={p.storage.onDiscard}
-          />
-        </>
-      )}
-      {a.error && (
-        <p role="alert" className="yc-data-error">
-          {a.error}
-        </p>
-      )}
-    </ChartContainer>
-  );
+  const a = useAsyncAction();
+  return <section className="yc-data-view">
+    <p>选择要执行的操作，每项操作在独立窗口中完成。</p>
+    <div className="yc-data-actions">
+      <ArkButton onClick={p.storage.onOpenUpdate}>更新已有科目</ArkButton>
+      <ArkButton onClick={p.storage.onImport}>导入科目</ArkButton>
+      <ArkButton onClick={p.storage.onOpenExport}>导出数据</ArkButton>
+      <ArkButton onClick={p.storage.onOpenRestore}>恢复完整备份</ArkButton>
+    </div>
+    {p.storage.status === "failed" && <>
+      <p role="alert">{p.storage.error}。可先导出未保存草稿，再重试保存。</p>
+      <ArkButton disabled={a.pending} onClick={()=>void a.run(p.storage.onRetry)}>重试保存</ArkButton>
+      {a.error && <p role="alert">{a.error}</p>}
+    </>}
+    <PersistenceManager status={p.storage.persistence} onRequest={p.storage.onRequestPersistence} />
+    <ArkButton disabled={p.disabled} onClick={p.storage.onOpenReset}>重置学习数据</ArkButton>
+  </section>;
+}
+
+export function StudyReset(p: StudySlotProps) {
+  const a = useAsyncAction(), [text, setText] = useState(""), [done, setDone] = useState(false);
+  return <section className="yc-data-view"><p>此操作将清空学习数据库，请先导出备份。输入“重置学习数据”确认。</p>
+    <FormField label="确认文本"><input className="yc-transfer-confirm" disabled={a.pending || done} value={text} onChange={e => setText(e.target.value)} /></FormField>
+    <ArkButton disabled={p.disabled || a.pending || done || text !== "重置学习数据"} onClick={() => void a.run(async () => {await p.storage.onReset();setDone(true);})}>确认重置</ArkButton>
+    {done && <p role="status">学习数据已重置。</p>}{a.error && <p role="alert">{a.error}</p>}
+  </section>;
+}
+
+export function SubjectUpdater(p: StudySlotProps) {
+  const a = useAsyncAction();
+  const [subjectId, setSubjectId] = useState(p.subjectId || p.data.subjects.find(s => !s.deleted)?.id || "");
+  const [parentId, setParentId] = useState("");
+  const [mode, setMode] = useState<OutlineUpdate["mode"]>("append");
+  const [outline, setOutline] = useState<unknown[] | null>(null);
+  const [message, setMessage] = useState("");
+  const [previousIds, setPreviousIds] = useState<string[] | null>(null);
+  const preview = useMemo(() => {
+    if (!outline) return null;
+    try { return {result:prepareOutlineUpdate(p.data, {subjectId,parentId:parentId || null,mode,outline}),error:""}; }
+    catch(e) {return {result:null,error:e instanceof Error ? e.message : String(e)};}
+  }, [p.data,subjectId,parentId,mode,outline]);
+  return <section className="yc-data-view" aria-label="更新已有科目">
+    <p>追加章节和知识点，保留已有进度、日志和轮次。新增知识点初始进度为零，当前轮次的范围排除规则仍然生效，总进度比例可能变化。</p>
+    <OptionSelector label="目标科目" disabled={a.pending} value={subjectId} onChange={id => {setSubjectId(id);setParentId("");setMessage("");setPreviousIds(null);}} options={p.data.subjects.filter(s=>!s.deleted).map(s=>({id:s.id,label:s.name}))} />
+    {!subjectId && <p role="status">请先在科目管理中创建科目。</p>}
+    <OptionSelector label="添加位置" disabled={a.pending} value={parentId} onChange={setParentId} options={[{id:"",label:"科目根目录"},...p.data.nodes.filter(n=>n.subjectId===subjectId && n.type==="chapter" && !n.deleted).map(n=>({id:n.id,label:ancestors(p.data,n).map(id=>p.data.nodes.find(v=>v.id===id)?.name).reverse().concat(n.name).join(" / ")}))]} />
+    <OptionSelector label="同名内容处理" disabled={a.pending} value={mode} onChange={v=>setMode(v as OutlineUpdate["mode"])} options={[{id:"append",label:"追加为新内容（允许同名）"},{id:"merge",label:"合并同名章节，跳过同名知识点"}]} />
+    <FormField label="选择章节 JSON" hint="支持原始章节数组、科目模板和章节更新模板；最大 100 MB。" error={a.error || preview?.error}>
+      <FilePicker accept=".json,application/json" busy={a.pending} disabled={p.disabled || !subjectId} onChange={e=>{
+        const file=e.target.files?.[0];e.target.value="";if(!file)return;
+        setOutline(null);setMessage("");setPreviousIds(null);
+        void a.run(async()=>{if(file.size>100*1024*1024)throw new Error("文件超过 100 MB");setOutline(parseOutlineUpdate(await file.text()));});
+      }} />
+    </FormField>
+    <p role="status">{a.pending ? "正在处理，请稍候…" : message || (preview?.result ? "校验通过，请核对更新预览。" : "选择文件后显示更新预览。")}</p>
+    {preview?.result && <div className="yc-storage-note">
+      <p>目标：{p.data.subjects.find(s=>s.id===subjectId)?.name} / {p.data.nodes.find(n=>n.id===parentId)?.name || "根目录"}</p>
+      <p>新增 {preview.result.added.filter(n=>n.type==="chapter").length} 个章节、{preview.result.added.filter(n=>n.type==="point").length} 个知识点；合并 {preview.result.merged.length} 个章节，跳过 {preview.result.skipped.length} 个知识点。</p>
+      <ul>{preview.result.added.slice(0,30).map(n=><li key={n.id}>{n.type==="chapter" ? "章节" : "知识点"} · {n.name}{n.type==="point" ? ` · ${n.totalPages ?? "待配置"} 页` : ""}</li>)}</ul>
+      {preview.result.added.length>30 && <p>仅列出前 30 项，共 {preview.result.added.length} 项。</p>}
+      {!!preview.result.skipped.length && <p>保留原内容并跳过：{preview.result.skipped.slice(0,30).join("、")}</p>}
+      {!!preview.result.duplicates.length && <p>将创建同名副本：{preview.result.duplicates.slice(0,30).join("、")}</p>}
+      {!preview.result.added.length && <p>没有新增内容，请更换文件或更新方式。</p>}
+    </div>}
+    <ArkButton disabled={p.disabled || a.pending || !preview?.result?.added.length} onClick={()=>void a.run(async()=>{
+      const before = new Set(p.data.nodes.map(n=>n.id));
+      await p.dispatch({type:"updateOutline",value:{subjectId,parentId:parentId || null,mode,outline:outline!}});
+      setPreviousIds([...before]);setOutline(null);setMessage("更新已保存，已有学习记录保持不变。");
+    })}>确认更新科目</ArkButton>
+    {previousIds && <ArkButton onClick={()=>{const before=new Set(previousIds);const n=p.data.nodes.find(n=>n.subjectId===subjectId && !before.has(n.id));p.onSelectSubject(subjectId);if(n)p.onSelectPoint(n.id);p.storage.onClose();}}>查看新增内容</ArkButton>}
+    <ArkButton disabled={a.pending} onClick={()=>downloadSubjectJson({format:"yokiCloud-study-outline-update",version:1,outline:[{name:"新增章节",children:[{name:"知识点",pages:10,note:""}]}]},"study-outline-update.json")}>下载章节更新模板</ArkButton>
+  </section>;
 }

@@ -28,7 +28,9 @@ export function exportSubject(source: Readonly<StudyData>, subjectId: string): S
   return { app: "yokiCloud-study-subject", version: 1, exportedAt: new Date().toISOString(), data: d };
 }
 export function parseSubjectFile(text: string): SubjectPackage[] {
-  const value = JSON.parse(text);
+  text = text.replace(/^\uFEFF/, "").trim();
+  let value;
+  try { value = JSON.parse(text); } catch { throw new Error("文件不是有效 JSON，请检查逗号、引号和括号，或下载科目模板后填写。"); }
   if (value?.app === "yokiCloud-study-tracker") {
     const backup = parseBackup(text);
     return backup.data.subjects.filter(s => !s.deleted).map(s => exportSubject(backup.data, s.id));

@@ -55,7 +55,7 @@ export default function StudyApp() {
   const [subjectId, setSubject] = useState("");
   const [bookmarks, setBookmarks] = useState(false);
   const [message, setMessage] = useState("");
-  const [storageOpen, setStorageOpen] = useState(false);
+  const [storageOpen, setStorageOpen] = useState<"manage" | "import" | "export" | "restore" | "reset" | "update" | null>(null);
   const [persistent, setPersistent] = useState("检测中");
   const [nodeId, setNode] = useState("");
   const [query, setQuery] = useState("");
@@ -203,14 +203,19 @@ export default function StudyApp() {
             onRestore: store.restore,
             onReset: store.reset,
             onDiscard: store.discard,
-            onOpenSettings: () => navigate("settings"),
-            onImport: () => setStorageOpen(true),
+            onOpenSettings: () => setStorageOpen("manage"),
+            onOpenUpdate: () => setStorageOpen("update"),
+            onClose: () => setStorageOpen(null),
+            onImport: () => setStorageOpen("import"),
+            onOpenExport: () => setStorageOpen("export"),
+            onOpenRestore: () => setStorageOpen("restore"),
+            onOpenReset: () => setStorageOpen("reset"),
             onRequestPersistence: async () => {
               if (!navigator.storage?.persist)
                 throw new Error("浏览器不支持持久化存储");
-              setPersistent(
-                (await navigator.storage.persist()) ? "已授权" : "未授权",
-              );
+              const granted = await navigator.storage.persist();
+              setPersistent(granted ? "已授权" : "未授权");
+              if (!granted) throw new Error("浏览器未授予持久化权限，数据仍可正常保存。请定期导出备份；是否授权由浏览器决定，可能不会弹出询问窗口。");
             },
           },
           onSelectPoint: (id) => {
@@ -352,7 +357,7 @@ export default function StudyApp() {
               ? `最近备份导出：${formatTime(d.meta.backupAt)}`
               : "尚未备份"}</span>
           </p>
-          <ArkButton onClick={() => setStorageOpen(true)}>数据管理</ArkButton>
+          <ArkButton onClick={() => setStorageOpen("manage")}>数据管理</ArkButton>
           {status === "failed" && (
             <ArkButton onClick={() => void run(store.retry)}>
               重试保存
@@ -645,6 +650,7 @@ export default function StudyApp() {
                 {slot("StudyHistoryList", "科目学习历史")}
                 <Panel label="批量管理">
                   <div className="study-body">
+                    <ArkButton onClick={() => setStorageOpen("update")}>上传章节更新</ArkButton>
                     {slot("OutlineImporter", "批量目录导入")}
                     <form
                       onSubmit={(e) =>
@@ -907,8 +913,9 @@ export default function StudyApp() {
                 </div>
               </Panel>
               <Panel label="数据管理">
+                <ArkButton onClick={() => setStorageOpen("update")}>更新已有科目</ArkButton>
                 <div className="study-body">
-                  <ArkButton onClick={() => setStorageOpen(true)}>
+                  <ArkButton onClick={() => setStorageOpen("manage")}>
                     查看保存与备份详情
                   </ArkButton>
                 </div>
@@ -918,12 +925,14 @@ export default function StudyApp() {
         </>
       )}
       <Drawer
-        open={storageOpen}
-        label="本地数据管理"
-        onClose={() => setStorageOpen(false)}
+        key={storageOpen}
+        open={storageOpen !== null}
+        label={storageOpen === "update" ? "更新已有科目" : storageOpen === "import" ? "导入科目" : storageOpen === "export" ? "导出数据" : storageOpen === "restore" ? "恢复完整备份" : storageOpen === "reset" ? "重置学习数据" : "本地数据管理"}
+        onClose={() => setStorageOpen(null)}
+        right={storageOpen && storageOpen !== "manage" ? <ArkButton size="sm" onClick={() => setStorageOpen("manage")}>返回数据设置</ArkButton> : undefined}
       >
         <div className="study-body">
-          {slot("BackupManager", "备份与恢复管理")}
+          {slot(storageOpen === "update" ? "SubjectUpdater" : storageOpen === "import" ? "SubjectTransfer" : storageOpen === "export" ? "StudyExport" : storageOpen === "restore" ? "StudyRestore" : storageOpen === "reset" ? "StudyReset" : "BackupManager", "数据操作")}
         </div>
       </Drawer>
     </TerminalPageShell>

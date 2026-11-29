@@ -79,6 +79,11 @@ export interface StudySlotProps extends StudyComponentContext {
     onRetry: () => Promise<void>;
     onOpenSettings: () => void;
     onImport: () => void;
+    onOpenUpdate: () => void;
+    onClose: () => void;
+    onOpenExport: () => void;
+    onOpenRestore: () => void;
+    onOpenReset: () => void;
     onRequestPersistence: () => Promise<void>;
     onRestore: (backup: Backup) => Promise<void>;
     onReset: () => Promise<void>;
@@ -110,6 +115,11 @@ export const studyComponentSlots: Record<
   | "StudyRoundManager"
   | "SubjectEditor"
   | "GoalList"
+  | "SubjectUpdater"
+  | "SubjectTransfer"
+  | "StudyExport"
+  | "StudyRestore"
+  | "StudyReset"
   | "BackupManager"
   | "StudyLogEditor"
   | "ChartFilter",

@@ -162,3 +162,5 @@
 .study-settings-actions { display:flex; justify-content:flex-end; padding-top:14px; margin-top:6px; border-top:1px solid var(--yc-line); }
 .study-settings-panel .study-body > p { font-size:.8rem; line-height:1.8; padding:12px 14px; border-radius:8px; background:var(--yc-surface-inner); }
 @media(max-width:640px) { .study-settings-actions > button { width:100%; } }
+
+.yc-transfer-confirm { width:100%; min-height:44px; border:1px solid var(--yc-line); border-radius:12px; background:var(--yc-panel); color:var(--yc-text); padding:10px 14px; }

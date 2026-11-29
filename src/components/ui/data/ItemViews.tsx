@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { EntityEditor } from "./EntityForms";
 import { useAsyncAction } from "./DataControls";
@@ -77,15 +78,17 @@ export function PersistenceManager({
   disabled?: boolean;
 }) {
   const a = useAsyncAction();
+  const [result, setResult] = useState("");
   return (
     <div>
       <p>持久化存储：{status}。拒绝或不支持仍可正常使用；不能替代备份。</p>
       <ArkButton
         disabled={disabled || a.pending}
-        onClick={() => void a.run(onRequest)}
+        onClick={() => {setResult("");void a.run(async()=>{await onRequest();setResult("申请已完成，请查看上方持久化状态。浏览器可能不会显示授权弹窗。");});}}
       >
-        申请持久化存储
+        {a.pending ? "正在申请…" : "申请持久化存储"}
       </ArkButton>
+      {result && <p role="status">{result}</p>}
       {a.error && (
         <p role="alert" className="yc-data-error">
           {a.error}

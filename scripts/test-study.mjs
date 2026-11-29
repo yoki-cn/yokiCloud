@@ -15,6 +15,7 @@ const test = (label, fn) => {
 try {
   for (const file of [
     "subjectTransfer",
+    "outlineUpdate",
     "model",
     "calculations",
     "validation",
@@ -474,6 +475,23 @@ try {
     assert.throws(() => parseSubjectFile(JSON.stringify(bad)));
     const archive = exportSubject(d, subject); archive.data.nodes[0].parentId = "missing";
     assert.throws(() => execute(d, { type: "importSubject", value: archive }));
+  });
+  test("outline updates append and merge without overwriting study history", () => {
+    const before = structuredClone(d);
+    const value={subjectId:subject,parentId:null,mode:"append",outline:[{name:"新增章节",children:[{name:"新增知识点",pages:10,note:"说明"}]}]};
+    const first=execute(d,{type:"updateOutline",value});
+    assert.equal(first.nodes.length,d.nodes.length+2);
+    assert.deepEqual(first.logs,d.logs);assert.deepEqual(first.progress,d.progress);assert.deepEqual(d,before);
+    const chapter=first.nodes.at(-2);
+    const merged=execute(first,{type:"updateOutline",value:{...value,mode:"merge",outline:[{name:"新增章节",children:[{name:"新增知识点",pages:99},{name:"第二知识点",pages:2}]}]}});
+    assert.equal(merged.nodes.length,first.nodes.length+1);
+    assert.equal(merged.nodes.find(n=>n.name==="新增知识点").totalPages,10);
+    assert.equal(merged.nodes.at(-1).parentId,chapter.id);
+    assert.throws(()=>execute(merged,{type:"updateOutline",value:{...value,mode:"merge"}}));
+    assert.throws(()=>execute(d,{type:"updateOutline",value:{...value,parentId:"missing"}}));
+    assert.throws(()=>execute(d,{type:"updateOutline",value:{...value,outline:[{name:"错误",pages:-1}]}}));
+    const nested=execute(first,{type:"updateOutline",value:{...value,parentId:chapter.id,outline:[{name:"子知识点",pages:3}]}});
+    assert.equal(nested.nodes.at(-1).parentId,chapter.id);
   });
   console.log(`${passed} study test groups passed`);
 } finally {
