@@ -1,3 +1,5 @@
+import { Tooltip } from "../data/WorkflowViews";
+import { ChevronDown } from "lucide-react";
 import { parseOutlineUpdate, prepareOutlineUpdate, type OutlineUpdate } from "../../../features/study/outlineUpdate";
 import { FilePicker } from "../FilePicker";
 import { exportSubject, parseSubjectFile, downloadSubjectJson, subjectTemplate, type SubjectPackage } from "../../../features/study/subjectTransfer";
@@ -155,6 +157,7 @@ export function RoundScopeEditor(p: StudySlotProps & { targetId: string }) {
   );
   return (
     <div>
+      <Tooltip content="上级排除会继承；移除本级排除不覆盖上级设置。">
       <ArkButton
         disabled={
           p.disabled ||
@@ -174,7 +177,7 @@ export function RoundScopeEditor(p: StudySlotProps & { targetId: string }) {
       >
         {excluded ? "移除本级排除" : "排除本轮"}
       </ArkButton>
-      <small>上级排除会继承；移除本级排除不覆盖上级设置。</small>
+      </Tooltip>
       {a.error && <p role="alert">{a.error}</p>}
     </div>
   );
@@ -207,9 +210,8 @@ export function SubjectEditor(p: StudySlotProps) {
     <div className="yc-data-view">
       <EntityEditor
         label="新增科目"
-        description={<p>填写名称和初始权重后，点击“确认新增科目”。权重默认为 1，可稍后调整。</p>}
         resetOnSuccess
-        successMessage="科目已创建，可在下方展开编辑。名称已清空，权重已恢复为 1。"
+        successMessage="科目已创建，可在下方展开编辑。"
         submitTone="primary"
         disabled={p.disabled}
         fields={[
@@ -241,8 +243,8 @@ export function SubjectEditor(p: StudySlotProps) {
         <details key={s.id} className="yc-subject-disclosure">
           <summary>
             <span className="yc-subject-disclosure-title">{s.name}</span>
-            <span className="yc-status-tag">权重 {s.weight}</span>
-            <span className="yc-subject-disclosure-hint"><span className="when-closed">展开编辑</span><span className="when-open">收起</span></span>
+            <span className="yc-subject-weight" title={`权重 ${s.weight}`} aria-label={`权重 ${s.weight}`}><span aria-hidden="true">WT</span><strong aria-hidden="true">{s.weight}</strong></span>
+            <span className="yc-subject-disclosure-icon" aria-hidden="true"><ChevronDown size={22} strokeWidth={2} /></span>
           </summary>
           <div className="yc-subject-disclosure-body">
           <EntityEditor

@@ -121,7 +121,7 @@
 .study-slot-empty {
   min-height: 2.5rem;
 }
-.study-body summary {
+.study-body summary:not(.yc-subject-disclosure > summary) {
   cursor: pointer;
   padding: 0.5rem 0;
   color: var(--yc-text);
