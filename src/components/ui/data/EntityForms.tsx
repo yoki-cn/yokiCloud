@@ -30,6 +30,9 @@ export interface EntityEditorProps {
   submitLabel?: string;
   description?: ReactNode;
   actions?: ReactNode;
+  resetOnSuccess?: boolean;
+  successMessage?: string;
+  submitTone?: "primary" | "secondary";
 }
 /** Uncontrolled drafts stay mounted on rejected writes. Reset via the entity's stable React key. */
 export function EntityEditor({
@@ -40,8 +43,13 @@ export function EntityEditor({
   submitLabel = "保存",
   description,
   actions,
+  resetOnSuccess = false,
+  successMessage,
+  submitTone = "secondary",
 }: EntityEditorProps) {
   const a = useAsyncAction();
+  const [generation, setGeneration] = useState(0);
+  const [saved, setSaved] = useState(false);
   return (
     <form
       className="yc-data-view"
@@ -51,13 +59,18 @@ export function EntityEditor({
         const values = Object.fromEntries(
           new FormData(e.currentTarget).entries(),
         ) as Record<string, string>;
-        void a.run(() => onSave(values));
+        setSaved(false);
+        void a.run(async () => {
+          await onSave(values);
+          if (resetOnSuccess) setGeneration(v => v + 1);
+          setSaved(true);
+        });
       }}
     >
       <fieldset disabled={disabled || a.pending}>
         <legend>{label}</legend>
         {description}
-        <div className="yc-stat-grid">
+        <div key={generation} className="yc-stat-grid">
           {fields.map((f) => (
             <FormField key={f.name} label={f.label} hint={f.hint}>
               {f.type === "textarea" ? (
@@ -96,7 +109,8 @@ export function EntityEditor({
           ))}
         </div>
         <div className="yc-data-actions">
-          <ArkButton type="submit">{submitLabel}</ArkButton>
+          <ArkButton type="submit" tone={submitTone}>{a.pending ? "正在保存…" : submitLabel}</ArkButton>
+          {saved && successMessage && <p role="status">{successMessage}</p>}
           {actions}
         </div>
         {a.error && (

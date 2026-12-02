@@ -207,6 +207,10 @@ export function SubjectEditor(p: StudySlotProps) {
     <div className="yc-data-view">
       <EntityEditor
         label="新增科目"
+        description={<p>填写名称和初始权重后，点击“确认新增科目”。权重默认为 1，可稍后调整。</p>}
+        resetOnSuccess
+        successMessage="科目已创建，可在下方展开编辑。名称已清空，权重已恢复为 1。"
+        submitTone="primary"
         disabled={p.disabled}
         fields={[
           { name: "name", label: "新科目名称", required: true },
@@ -221,20 +225,26 @@ export function SubjectEditor(p: StudySlotProps) {
             required: true,
           },
         ]}
-        onSave={(v) =>
-          p.dispatch({
+        onSave={async (v) => {
+          const name = v.name.trim();
+          if (!name) throw new Error("请输入科目名称");
+          if (subjects.some(s => s.name.trim() === name)) throw new Error("已有同名科目，请展开下方科目编辑，或使用其他名称。");
+          await p.dispatch({
             type: "subject",
-            name: v.name,
+            name,
             weight: Number(v.weight),
-          })
-        }
-        submitLabel="新增科目"
+          });
+        }}
+        submitLabel="确认新增科目"
       />
       {subjects.map((s, i) => (
-        <details key={s.id}>
+        <details key={s.id} className="yc-subject-disclosure">
           <summary>
-            {s.name} · 权重 {s.weight}
+            <span className="yc-subject-disclosure-title">{s.name}</span>
+            <span className="yc-status-tag">权重 {s.weight}</span>
+            <span className="yc-subject-disclosure-hint"><span className="when-closed">展开编辑</span><span className="when-open">收起</span></span>
           </summary>
+          <div className="yc-subject-disclosure-body">
           <EntityEditor
             label="编辑科目"
             disabled={p.disabled}
@@ -285,6 +295,7 @@ export function SubjectEditor(p: StudySlotProps) {
               description={`删除 ${s.name} 的目录和当前统计，保留历史日志。`}
               onConfirm={() => p.dispatch({ type: "deleteNode", id: s.id })}
             />
+          </div>
           </div>
         </details>
       ))}
